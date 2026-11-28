@@ -84,55 +84,55 @@ const App = () => {
     <div className="site-shell">
       {!isAdmin && <Header />}
       <div className="site-content">
-      <Routes>
-        <Route path="/" element={<Home actions={actions} />} />
-        <Route path="/properties" element={<Properties actions={actions} />} />
-        <Route
-          path="/properties/:id"
-          element={
-            <PropertyDetails
-              actions={actions}
-              setRecentIds={setRecentIds}
-              recentLimit={RECENT_LIMIT}
-            />
-          }
-        />
-        <Route path="/properties/:id/contact-agent" element={<ContactAgent />} />
-        <Route
-          path="/favorites"
-          element={<Favorites properties={favoriteIds.map(findProperty)} actions={actions} />}
-        />
-        <Route
-          path="/compare"
-          element={
-            <CompareProperties
-              properties={compareIds.map(findProperty)}
-              limit={COMPARE_LIMIT}
-              onRemove={toggleCompare}
-              onClear={() => setCompareIds([])}
-            />
-          }
-        />
-        <Route
-          path="/recently-viewed"
-          element={
-            <RecentlyViewed
-              properties={recentIds.map(findProperty)}
-              actions={actions}
-              onRemove={removeRecent}
-              onClear={() => setRecentIds([])}
-            />
-          }
-        />
-        
-        <Route path="/login" element={<Login />} />
-        <Route path="/register" element={<Register />} />
-        <Route path="/profile" element={<Profile />} />
-        <Route path="/contact" element={<Contact />} />
-        <Route path="/about" element={<About />} />
-        <Route path="*" element={<NotFound />} />
-        <Route path="/admin/*" element={<AdminLayout />} />
-      </Routes>
+        <Routes>
+          <Route path="/" element={<Home actions={actions} />} />
+          <Route path="/properties" element={<Properties actions={actions} />} />
+          <Route
+            path="/properties/:id"
+            element={
+              <PropertyDetails
+                actions={actions}
+                setRecentIds={setRecentIds}
+                recentLimit={RECENT_LIMIT}
+              />
+            }
+          />
+          <Route path="/properties/:id/contact-agent" element={<ContactAgent />} />
+          <Route
+            path="/favorites"
+            element={<Favorites properties={favoriteIds.map(findProperty)} actions={actions} />}
+          />
+          <Route
+            path="/compare"
+            element={
+              <CompareProperties
+                properties={compareIds.map(findProperty)}
+                limit={COMPARE_LIMIT}
+                onRemove={toggleCompare}
+                onClear={() => setCompareIds([])}
+              />
+            }
+          />
+          <Route
+            path="/recently-viewed"
+            element={
+              <RecentlyViewed
+                properties={recentIds.map(findProperty)}
+                actions={actions}
+                onRemove={removeRecent}
+                onClear={() => setRecentIds([])}
+              />
+            }
+          />
+
+          <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
+          <Route path="/profile" element={<Profile />} />
+          <Route path="/contact" element={<Contact />} />
+          <Route path="/about" element={<About />} />
+          <Route path="*" element={<NotFound />} />
+          <Route path="/admin/*" element={<AdminLayout />} />
+        </Routes>
       </div>
       {!isAdmin && <Footer />}
     </div>

@@ -10,13 +10,10 @@ export default function PropertyDetails({
   setRecentIds,
   recentLimit,
 }) {
-  // Get property ID from URL
   const { id } = useParams();
 
-  // Find property
   const property = findProperty(id);
 
-  // Store selected image
   const [activeImage, setActiveImage] = useState(0);
 
   // Add property to recently viewed
@@ -30,12 +27,10 @@ export default function PropertyDetails({
     });
   }, [property, setRecentIds, recentLimit]);
 
-  // Check if property is favorite
   const isFavorite = property
     ? actions.favoriteIds.includes(property.id)
     : false;
 
-  // Property not found
   if (!property) {
     return (
       <main className="property-theme min-h-screen p-10 text-center">
@@ -47,7 +42,6 @@ export default function PropertyDetails({
     );
   }
 
-  // Property images
   const images = property.images?.length
     ? property.images
     : [property.image];
@@ -56,12 +50,10 @@ export default function PropertyDetails({
     <main className="property-theme min-h-screen px-6 py-10">
       <div className="mx-auto max-w-7xl">
 
-        {/* Back Button */}
         <Link to="/properties" className="property-link">
           ← Back to Properties
         </Link>
 
-        {/* Property Information */}
         <div className="my-8">
           <p className="property-muted flex items-center gap-2">
             <FiMapPin />
@@ -77,7 +69,6 @@ export default function PropertyDetails({
           </p>
         </div>
 
-        {/* Images */}
         <div className="grid gap-4 md:grid-cols-2">
           <img
             src={images[activeImage]}
@@ -98,7 +89,6 @@ export default function PropertyDetails({
           </div>
         </div>
 
-        {/* Overview */}
         <section className="mt-10">
           <h2 className="text-2xl font-bold">Property Overview</h2>
 
@@ -110,7 +100,6 @@ export default function PropertyDetails({
           </div>
         </section>
 
-        {/* Description */}
         <section className="mt-10">
           <h2 className="text-2xl font-bold">Description</h2>
 
@@ -119,7 +108,6 @@ export default function PropertyDetails({
           </p>
         </section>
 
-        {/* Amenities */}
         <section className="mt-10">
           <h2 className="text-2xl font-bold">Amenities</h2>
 
@@ -133,7 +121,6 @@ export default function PropertyDetails({
           </div>
         </section>
 
-        {/* Agent */}
   <section className="property-panel mt-10 p-6 text-center">
   <h2 className="text-2xl font-bold">Contact Agent</h2>
 

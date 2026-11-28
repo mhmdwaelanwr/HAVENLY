@@ -11,7 +11,6 @@ export default function NotFound() {
 
   return (
     <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-charcoal px-6 py-16">
-      {/* Background photo */}
       {!imageFailed && (
         <img
           src={HERO_IMAGE}

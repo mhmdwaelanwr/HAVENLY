@@ -102,7 +102,6 @@ export default function MyListings() {
         </section>
 
         <section className="mt-10 overflow-hidden border border-(color:--havenly-border) bg-(color:--havenly-paper)">
-          {/* Table head (desktop only) */}
           <div className="hidden grid-cols-12 bg-(color:--havenly-soft) px-6 py-4 text-[11px] font-medium uppercase tracking-[0.15em] text-(color:--havenly-muted) md:grid">
             <p className="col-span-5">Property</p>
             <p className="col-span-2">Status</p>
@@ -130,7 +129,6 @@ export default function MyListings() {
                   </div>
                 </div>
 
-                {/* Status */}
                 <p
                   className={
                     property.status === "Published"
@@ -141,12 +139,10 @@ export default function MyListings() {
                   {property.status}
                 </p>
 
-                {/* Price */}
                 <p className="text-right text-xs font-semibold md:col-span-2 md:text-left">
                   {property.price}
                 </p>
 
-                {/* Manage */}
                 <div className="col-span-2 flex items-center gap-3 text-xs md:col-span-3 md:justify-end">
                   <Link
                     to={`/admin/edit-property/${property.id}`}

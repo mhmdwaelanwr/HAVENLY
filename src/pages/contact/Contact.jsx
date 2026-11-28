@@ -89,7 +89,6 @@ export default function Contact() {
       <section className="relative">
         <div className="mx-auto max-w-7xl px-6 py-16 sm:px-8 sm:py-20 lg:px-12 lg:py-28">
           <div className="grid grid-cols-1 gap-14 lg:grid-cols-12 lg:gap-20">
-            {/* ── Left: Form ── */}
             <div className="lg:col-span-7">
               <div className="mb-10 flex items-end justify-between gap-6 border-b border-sand/30 pb-6">
                 <div>
@@ -207,11 +206,9 @@ export default function Contact() {
               </form>
             </div>
 
-            {/* ── Right: Direct Info ── */}
             <aside className="lg:col-span-5">
               <div className="lg:sticky lg:top-28">
                 <div className="relative border border-sand/30 bg-white/70 p-8 shadow-[0_20px_60px_-30px_rgba(31,31,31,0.25)] backdrop-blur-xl dark:border-sand/15 dark:bg-dark-surface/60 dark:shadow-[0_20px_60px_-30px_rgba(0,0,0,0.6)] sm:p-10">
-                  {/* gold corner accents */}
                   <span
                     aria-hidden="true"
                     className="absolute -left-px -top-px h-8 w-8 border-l-2 border-t-2 border-warm-gold"
