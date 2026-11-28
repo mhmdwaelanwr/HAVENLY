@@ -1,1 +1,0 @@
-// TODO: Verify authentication tokens.
