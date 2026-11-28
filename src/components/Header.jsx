@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { FiMenu, FiMoon, FiSun, FiX, FiUser } from "react-icons/fi";
+import { useAuth } from "../hooks/useAuth";
 import logo from "../assets/havenly-logo.svg";
 import useTheme from "../hooks/useTheme";
 import "./Layout.css";
@@ -15,17 +16,26 @@ const navigationLinks = [
 
 function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const { isAuthenticated, user, logout } = useAuth();
+  const navigate = useNavigate();
   const { theme, toggleTheme } = useTheme();
   const { pathname, search } = useLocation();
   const purpose = new URLSearchParams(search).get("purpose");
-  const currentPage = pathname === "/properties" && ["buy", "rent"].includes(purpose)
-    ? pathname + "?purpose=" + purpose
-    : pathname;
+  const currentPage =
+    pathname === "/properties" && ["buy", "rent"].includes(purpose)
+      ? pathname + "?purpose=" + purpose
+      : pathname;
   const headerRef = useRef(null);
   const menuButtonRef = useRef(null);
 
   function closeMenu() {
     setMenuOpen(false);
+  }
+
+  function handleLogout() {
+    logout();
+    closeMenu();
+    navigate("/login");
   }
 
   useEffect(() => {
@@ -67,7 +77,9 @@ function Header() {
           title={theme === "light" ? "Enable dark mode" : "Enable light mode"}
         >
           <span className="theme-track" aria-hidden="true">
-            <FiSun /><FiMoon /><span className="theme-thumb" />
+            <FiSun />
+            <FiMoon />
+            <span className="theme-thumb" />
           </span>
         </button>
 
@@ -80,7 +92,11 @@ function Header() {
           aria-controls="havenly-navigation"
           onClick={() => setMenuOpen((open) => !open)}
         >
-          {menuOpen ? <FiX aria-hidden="true" /> : <FiMenu aria-hidden="true" />}
+          {menuOpen ? (
+            <FiX aria-hidden="true" />
+          ) : (
+            <FiMenu aria-hidden="true" />
+          )}
         </button>
 
         <nav
@@ -94,7 +110,9 @@ function Header() {
                 key={link.to}
                 to={link.to}
                 onClick={closeMenu}
-                className={"navigation-link" + (currentPage === link.to ? " active" : "")}
+                className={
+                  "navigation-link" + (currentPage === link.to ? " active" : "")
+                }
                 aria-current={currentPage === link.to ? "page" : undefined}
               >
                 {link.label}
@@ -103,9 +121,28 @@ function Header() {
           </div>
 
           <div className="navigation-actions">
-            <Link to="/login" className="header-sign-in" onClick={closeMenu}>
-              <FiUser aria-hidden="true" /> Sign in
-            </Link>
+            {isAuthenticated ? (
+              <>
+                <Link
+                  to="/profile"
+                  className="header-sign-in"
+                  onClick={closeMenu}
+                >
+                  <FiUser aria-hidden="true" /> {user.full_name.split(" ")[0]}
+                </Link>
+                <button
+                  type="button"
+                  className="header-sign-in"
+                  onClick={handleLogout}
+                >
+                  Log out
+                </button>
+              </>
+            ) : (
+              <Link to="/login" className="header-sign-in" onClick={closeMenu}>
+                <FiUser aria-hidden="true" /> Sign in
+              </Link>
+            )}
           </div>
         </nav>
       </div>
