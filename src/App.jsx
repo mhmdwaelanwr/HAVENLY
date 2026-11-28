@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, useLocation } from "react-router-dom";
 import Header from "./components/Header";
 import Footer from "./components/Footer";
 import { findProperty } from "./data/properties";
@@ -29,6 +29,8 @@ const COMPARE_LIMIT = 3;
 const RECENT_LIMIT = 10;
 
 const App = () => {
+  const { pathname } = useLocation();
+  const isAdmin = pathname === "/admin" || pathname.startsWith("/admin/");
   const [favoriteIds, setFavoriteIds] = useState(() => readPropertyIds(FAVORITES_KEY));
   const [compareIds, setCompareIds] = useState(() => readPropertyIds(COMPARE_KEY, COMPARE_LIMIT));
   const [recentIds, setRecentIds] = useState(() => readPropertyIds(RECENT_KEY, RECENT_LIMIT));
@@ -79,8 +81,9 @@ const App = () => {
   };
 
   return (
-    <div>
-      <Header />
+    <div className="site-shell">
+      {!isAdmin && <Header />}
+      <div className="site-content">
       <Routes>
         <Route path="/" element={<Home actions={actions} />} />
         <Route path="/properties" element={<Properties actions={actions} />} />
@@ -128,9 +131,10 @@ const App = () => {
         <Route path="/contact" element={<Contact />} />
         <Route path="/about" element={<About />} />
         <Route path="*" element={<NotFound />} />
-         <Route path="/admin/*" element={<AdminLayout />} />
+        <Route path="/admin/*" element={<AdminLayout />} />
       </Routes>
-      <Footer />
+      </div>
+      {!isAdmin && <Footer />}
     </div>
   );
 };

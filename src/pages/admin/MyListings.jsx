@@ -38,7 +38,7 @@ export default function MyListings() {
 
   return (
     <main className="min-h-screen bg-(color:--havenly-bg) text-(color:--havenly-text)">
-      <div className="mx-auto max-w-6xl px-6 pb-24 pt-28 sm:px-8 md:pt-36 lg:px-12">
+      <div className="mx-auto max-w-6xl px-4 pb-16 pt-10 sm:px-8 md:pt-14 lg:px-12">
         <section>
           <p className="text-[11px] font-medium uppercase tracking-[0.25em] text-(color:--havenly-muted)">
             Account <span className="mx-2">/</span> My listings

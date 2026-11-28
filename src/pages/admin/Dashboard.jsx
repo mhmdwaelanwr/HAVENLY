@@ -37,7 +37,7 @@ const properties = [
 export default function Dashboard() {
   return (
     <main className="min-h-screen bg-(color:--havenly-bg) text-(color:--havenly-text)">
-      <div className="mx-auto max-w-6xl px-6 pb-24 pt-28 sm:px-8 md:pt-36 lg:px-12">
+      <div className="mx-auto max-w-6xl px-4 pb-16 pt-10 sm:px-8 md:pt-14 lg:px-12">
         {/* ------------------------------ HEADER ------------------------------ */}
         <section className="flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
           <div>

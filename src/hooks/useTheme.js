@@ -9,6 +9,8 @@ function getTheme() {
   } catch {
     // Use the device preference when storage is unavailable.
   }
+  const active = document.documentElement.dataset.theme;
+  if (active === "light" || active === "dark") return active;
   return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 }
 

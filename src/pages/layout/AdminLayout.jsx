@@ -10,11 +10,11 @@ import AdminHeader from './../../components/AdminHeader';
 
 const AdminLayout = () => {
   return (
-    <div>
-        <AdminHeader />
-        <div className="flex min-h-screen">
-      <Adminsidebar />
-       <main className="flex-1 p-6">
+    <div className="admin-shell">
+      <AdminHeader />
+      <div className="admin-body">
+        <Adminsidebar />
+        <div className="admin-content">
         <Routes>
           <Route path="/" element={<Dashboard />} />
           <Route path="users" element={<Users />} />
@@ -22,9 +22,10 @@ const AdminLayout = () => {
           <Route path="add-property" element={<AddProperty />} />
           <Route path="edit-property/:id" element={<EditProperty />} />
         </Routes>
-      </main>
-    </div></div>
-    
+        </div>
+      </div>
+    </div>
+
   );
 };
 

@@ -1,5 +1,3 @@
-// Contact – all colors come from the @theme tokens:
-// charcoal, ivory, sand, warm-gold, dark-gold, dark-surface.
 import { Link } from "react-router";
 import {
   FiMapPin,
