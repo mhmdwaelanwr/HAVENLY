@@ -83,8 +83,6 @@
 }
 
 .home-search-form {
-  display: grid;
-  grid-template-columns: 1.5fr 1fr 1fr auto;
   align-items: center;
   min-height: 150px;
   row-gap: 15px;
@@ -204,8 +202,6 @@
 .section-link:hover { text-decoration: underline; }
 
 .featured-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
   gap: 26px;
 }
 
@@ -291,7 +287,7 @@
 .home-property-details { margin: 9px 0 18px; color: var(--havenly-muted); font-size: 13px; }
 
 .home-benefits { background: #1f1f1f; color: #fffefa; }
-.benefits-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 34px; padding-block: 42px; }
+.benefits-grid { gap: 34px; padding-block: 42px; }
 .benefits-grid > div:not(:last-child) { border-right: 1px solid #55534f; padding-right: 26px; }
 .home-benefits span { color: #d9c6a8; font-size: 11px; letter-spacing: 1px; }
 .home-benefits h3 { margin: 14px 0 10px; font-size: 25px; }
@@ -299,7 +295,7 @@
 .home-benefits a { display: inline-flex; align-items: center; gap: 5px; color: #d9c6a8; font-size: 13px; font-weight: 600; }
 
 .lifestyle-section { padding-block: 70px; }
-.lifestyle-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px; margin-top: 30px; }
+.lifestyle-grid { gap: 26px; margin-top: 30px; }
 .lifestyle-card {
   display: grid;
   grid-template-columns: 46% 1fr;
@@ -326,29 +322,33 @@
   outline-offset: 3px;
 }
 
-@media (max-width: 1050px) {
-  .home-search-form { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 1279px) {
+  .home-search-form { gap: 12px; }
+  .search-field:nth-child(2) { padding-left: 0; }
   .search-field { padding: 8px 0; border: 0; }
-  .home-search-button { grid-column: 1 / -1; }
+}
+
+@media (max-width: 1023px) {
   .lifestyle-card { grid-template-columns: 1fr; }
   .lifestyle-photo { height: 190px; }
 }
 
-@media (max-width: 700px) {
+@media (max-width: 767px) {
   .home-container { width: calc(100% - 36px); }
   .home-hero { min-height: 420px; }
   .home-hero-art { inset: 0; }
   .home-hero-overlay { background: linear-gradient(90deg, rgb(20 20 20 / 83%), rgb(20 20 20 / 50%)); }
-  .home-hero-content { padding-block: 65px 110px; }
-  .home-hero h1 { font-size: clamp(38px, 11vw, 51px); }
+  .home-hero-content { padding-block: 56px 110px; }
+  .home-hero h1 { font-size: clamp(34px, 10vw, 51px); }
   .hero-description { font-size: 15px; }
   .home-search-section { margin-top: -52px; }
-  .home-search-form { grid-template-columns: 1fr; padding: 15px; gap: 0; }
+  .home-search-form { padding: 16px; gap: 0; }
   .search-field { padding: 12px 0; border-bottom: 1px solid var(--havenly-border); }
-  .home-search-button { margin-top: 8px; }
+  .search-field input, .search-field select { min-height: 44px; font-size: 16px; }
+  .home-search-button { margin-top: 8px; min-height: 52px; }
   .featured-heading-row { flex-direction: column; align-items: flex-start; }
   .featured-section, .lifestyle-section { padding-block: 48px; }
-  .featured-grid, .benefits-grid, .lifestyle-grid { grid-template-columns: 1fr; gap: 20px; }
+  .featured-grid, .benefits-grid, .lifestyle-grid { gap: 20px; }
   .benefits-grid > div:not(:last-child) { border-right: 0; border-bottom: 1px solid #55534f; padding: 0 0 20px; }
   .lifestyle-card { min-height: 0; }
   .lifestyle-photo { height: 210px; }
@@ -360,7 +360,7 @@
   border-bottom: 1px solid var(--havenly-border); padding-bottom: 12px;
 }
 .home-search-tabs button {
-  min-width: 92px; min-height: 42px; padding: 8px 18px;
+  min-width: 92px; min-height: 44px; padding: 8px 18px;
   border-radius: 8px; border: 1px solid var(--havenly-border);
   color: var(--havenly-text); font-size: 14px; font-weight: 600; cursor: pointer;
 }
@@ -372,8 +372,10 @@
   transition: background-color .25s, color .25s, border-color .25s;
 }
 .featured-card { transition: background-color .25s, color .25s, border-color .25s, box-shadow .2s, transform .2s; }
-@media (max-width: 700px) {
+@media (max-width: 767px) {
   .home-search-tabs { margin-bottom: 8px; }
+  .home-popular a { min-height: 44px; display: inline-flex; align-items: center; }
+  .featured-card h3 { font-size: 21px; }
   .home-search-tabs button { flex: 1; }
   .search-field:nth-child(4) { border-bottom: 1px solid var(--havenly-border); }
 }
