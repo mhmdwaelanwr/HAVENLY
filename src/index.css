@@ -2,6 +2,18 @@
 @import "tailwindcss";
 @import "@heroui/styles";
 @plugin "daisyui";
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+@theme {
+  --color-charcoal: #1f1f1f;
+  --color-ivory: #f7f4ef;
+  --color-sand: #d9c6a8;
+  --color-warm-gold: #866342;
+  --color-dark-gold: #6d5339;
+  --color-dark-surface: #252422;
+  --font-sans: "DM Sans", Arial, sans-serif;
+  --font-serif: "Playfair Display", Georgia, serif;
+}
 
 :root {
   color-scheme: light;
@@ -47,7 +59,6 @@ button, input, select {
 :root { --destructive: #b3261e; }
 :root[data-theme="dark"] { --destructive: #ff897d; }
 
-/* Property form */
 .form-page { max-width: 56rem; margin: 0 auto; padding: 1rem 0 4rem; color: var(--havenly-text); }
 .form-eyebrow { font-size: 11px; letter-spacing: .3em; text-transform: uppercase; color: var(--havenly-accent); }
 .form-heading { font-family: "Playfair Display", Georgia, serif; font-size: 2.25rem; margin: .5rem 0; }
