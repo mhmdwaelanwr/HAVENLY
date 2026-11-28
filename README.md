@@ -9,6 +9,8 @@ npm run dev
 
 Backend: https://github.com/mhmdwaelanwr/HAVENLY-API
 
+[Team tasks and Figma links](./TEAM.md)
+
 ## Shared design
 
 - DM Sans for body text and Playfair Display for headings.
