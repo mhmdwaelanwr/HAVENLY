@@ -1,15 +1,16 @@
-import { useEffect, useState } from "react";
-import { Link, NavLink, useNavigate } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { FiMenu, FiMoon, FiSun, FiX, FiUser } from "react-icons/fi";
 import { useAuth } from "../hooks/useAuth";
 import logo from "../assets/havenly-logo.svg";
+import useTheme from "../hooks/useTheme";
 import "./Layout.css";
 
 const navigationLinks = [
-  { label: "Home", to: "/", end: true },
+  { label: "Home", to: "/" },
+  { label: "Buy", to: "/properties?purpose=buy" },
+  { label: "Rent", to: "/properties?purpose=rent" },
   { label: "Properties", to: "/properties" },
-  { label: "Favorites", to: "/favorites" },
-  { label: "Compare", to: "/compare" },
-  { label: "Recently Viewed", to: "/recently-viewed" },
   { label: "About", to: "/about" },
 ];
 
@@ -17,14 +18,15 @@ function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
   const { isAuthenticated, user, logout } = useAuth();
   const navigate = useNavigate();
-  const [theme, setTheme] = useState(() => {
-    return localStorage.getItem("havenly-theme") === "dark" ? "dark" : "light";
-  });
-
-  useEffect(() => {
-    document.documentElement.setAttribute("data-theme", theme);
-    localStorage.setItem("havenly-theme", theme);
-  }, [theme]);
+  const { theme, toggleTheme } = useTheme();
+  const { pathname, search } = useLocation();
+  const purpose = new URLSearchParams(search).get("purpose");
+  const currentPage =
+    pathname === "/properties" && ["buy", "rent"].includes(purpose)
+      ? pathname + "?purpose=" + purpose
+      : pathname;
+  const headerRef = useRef(null);
+  const menuButtonRef = useRef(null);
 
   function closeMenu() {
     setMenuOpen(false);
@@ -36,12 +38,30 @@ function Header() {
     navigate("/login");
   }
 
-  function toggleTheme() {
-    setTheme(theme === "light" ? "dark" : "light");
-  }
+  useEffect(() => {
+    if (!menuOpen) return;
+
+    function handleKey(event) {
+      if (event.key === "Escape") {
+        setMenuOpen(false);
+        menuButtonRef.current?.focus();
+      }
+    }
+
+    function handleOutside(event) {
+      if (!headerRef.current?.contains(event.target)) setMenuOpen(false);
+    }
+
+    document.addEventListener("keydown", handleKey);
+    document.addEventListener("pointerdown", handleOutside);
+    return () => {
+      document.removeEventListener("keydown", handleKey);
+      document.removeEventListener("pointerdown", handleOutside);
+    };
+  }, [menuOpen]);
 
   return (
-    <header className="site-header">
+    <header className="site-header public-header" ref={headerRef}>
       <div className="site-header-inner">
         <Link to="/" className="havenly-brand" onClick={closeMenu}>
           <img src={logo} alt="" width="36" height="36" />
@@ -50,13 +70,33 @@ function Header() {
 
         <button
           type="button"
+          className="theme-button public-theme-toggle"
+          onClick={toggleTheme}
+          aria-pressed={theme === "dark"}
+          aria-label="Dark mode"
+          title={theme === "light" ? "Enable dark mode" : "Enable light mode"}
+        >
+          <span className="theme-track" aria-hidden="true">
+            <FiSun />
+            <FiMoon />
+            <span className="theme-thumb" />
+          </span>
+        </button>
+
+        <button
+          ref={menuButtonRef}
+          type="button"
           className="mobile-menu-button"
           aria-label={menuOpen ? "Close menu" : "Open menu"}
           aria-expanded={menuOpen}
           aria-controls="havenly-navigation"
-          onClick={() => setMenuOpen(!menuOpen)}
+          onClick={() => setMenuOpen((open) => !open)}
         >
-          {menuOpen ? "✕" : "☰"}
+          {menuOpen ? (
+            <FiX aria-hidden="true" />
+          ) : (
+            <FiMenu aria-hidden="true" />
+          )}
         </button>
 
         <nav
@@ -66,63 +106,43 @@ function Header() {
         >
           <div className="navigation-links">
             {navigationLinks.map((link) => (
-              <NavLink
+              <Link
                 key={link.to}
                 to={link.to}
-                end={link.end}
                 onClick={closeMenu}
-                className={({ isActive }) =>
-                  "navigation-link" + (isActive ? " active" : "")
+                className={
+                  "navigation-link" + (currentPage === link.to ? " active" : "")
                 }
+                aria-current={currentPage === link.to ? "page" : undefined}
               >
                 {link.label}
-              </NavLink>
+              </Link>
             ))}
           </div>
 
           <div className="navigation-actions">
-            <button
-              type="button"
-              className="theme-button"
-              onClick={toggleTheme}
-              aria-label={
-                theme === "light" ? "Enable dark mode" : "Enable light mode"
-              }
-              title={theme === "light" ? "Dark mode" : "Light mode"}
-            >
-              {theme === "light" ? "☾" : "☀"}
-            </button>
-
             {isAuthenticated ? (
               <>
                 <Link
                   to="/profile"
-                  className="sign-in-link"
+                  className="header-sign-in"
                   onClick={closeMenu}
                 >
-                  {user.full_name.split(" ")[0]}
+                  <FiUser aria-hidden="true" /> {user.full_name.split(" ")[0]}
                 </Link>
                 <button
                   type="button"
-                  className="sign-in-link"
+                  className="header-sign-in"
                   onClick={handleLogout}
                 >
                   Log out
                 </button>
               </>
             ) : (
-              <Link to="/login" className="sign-in-link" onClick={closeMenu}>
-                Sign in
+              <Link to="/login" className="header-sign-in" onClick={closeMenu}>
+                <FiUser aria-hidden="true" /> Sign in
               </Link>
             )}
-
-            <Link
-              to="/add-property"
-              className="list-property-button"
-              onClick={closeMenu}
-            >
-              List a property <span aria-hidden="true">↗</span>
-            </Link>
           </div>
         </nav>
       </div>

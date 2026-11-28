@@ -58,7 +58,7 @@ const PropertyListing = ({ actions, initialFilters }) => {
     <main className="property-theme min-h-screen px-6 py-10">
       <div className="mx-auto max-w-7xl">
         <div className="mb-10">
-          <h1 className="text-4xl font-bold tracking-tight">
+          <h1 className="property-heading">
             Discover Your Next Home
           </h1>
           <p className="mt-3 property-muted">

@@ -1,158 +1,75 @@
-import { useState } from "react";
-import { FiHeart } from "react-icons/fi";
-import { Link, useNavigate } from "react-router-dom";
+import { FiArrowUpRight } from "react-icons/fi";
+import { Link } from "react-router-dom";
 import heroHouse from "../../assets/hero-house.svg";
+import villaArtwork from "../../assets/property-villa.svg";
+import apartmentArtwork from "../../assets/property-apartment.svg";
+import PropertyImage from "../../components/PropertyImage";
 import { properties } from "../../data/properties";
+import HomeSearch from "./HomeSearch";
+import FeaturedCard from "./FeaturedCard";
+import LifestyleCard from "./LifestyleCard";
 import "./Home.css";
 
-const featuredProperties = properties.filter((property) => property.featured);
+const heroPhoto = "https://images.unsplash.com/photo-1613490493576-7fde63acd811?w=1600&auto=format&fit=crop&q=85";
 
 function Home({ actions }) {
-  const navigate = useNavigate();
-  const [location, setLocation] = useState("");
-  const [purpose, setPurpose] = useState("buy");
-  const [propertyType, setPropertyType] = useState("all");
-  const [price, setPrice] = useState("any");
-
-  function handleSearch(event) {
-    event.preventDefault();
-
-    const params = new URLSearchParams();
-    if (location.trim()) params.set("location", location.trim());
-    params.set("purpose", purpose);
-    if (propertyType !== "all") params.set("type", propertyType);
-    if (price !== "any") params.set("price", price);
-
-    navigate("/properties?" + params.toString());
-  }
+  const featured = properties.filter((property) => property.featured);
+  const listings = featured.length ? featured.slice(0, 3) : properties.slice(0, 3);
 
   return (
     <main className="home-page">
       <section className="home-hero" aria-labelledby="home-heading">
         <div className="home-hero-art">
-          <img src={heroHouse} alt="Illustration of a modern house" />
+          <PropertyImage src={heroPhoto} fallback={heroHouse} eager />
         </div>
         <div className="home-hero-overlay" />
         <div className="home-container home-hero-content">
-          <p className="hero-eyebrow">THE ART OF FINDING HOME</p>
-          <h1 id="home-heading">Find a place<br />that feels like yours.</h1>
+          <p className="hero-eyebrow">DISCOVER YOUR NEXT ADDRESS</p>
+          <h1 id="home-heading">Find a home<br />that feels like you.</h1>
           <p className="hero-description">
-            Explore thoughtfully selected homes across Egypt.<br />
-            Discover spaces that make every day feel exceptional.
-          </p>
-          <p className="hero-bottom-caption">
-            <span aria-hidden="true" /> A NEW WAY TO DISCOVER YOUR PLACE
+            Buy or rent a home that fits your life. Explore properties across Egypt, from city apartments to spacious villas.
           </p>
         </div>
       </section>
 
-      <section className="home-search-section" aria-label="Search for properties">
-        <div className="home-container">
-          <form className="home-search-form" onSubmit={handleSearch}>
-            <label className="search-field">
-              <span>LOCATION</span>
-              <input
-                type="text"
-                value={location}
-                onChange={(event) => setLocation(event.target.value)}
-                placeholder="Where would you like to live?"
-              />
-            </label>
-            <label className="search-field">
-              <span>I'M LOOKING TO</span>
-              <select value={purpose} onChange={(event) => setPurpose(event.target.value)}>
-                <option value="buy">Buy a property</option>
-                <option value="rent">Rent a property</option>
-              </select>
-            </label>
-            <label className="search-field">
-              <span>PROPERTY TYPE</span>
-              <select value={propertyType} onChange={(event) => setPropertyType(event.target.value)}>
-                <option value="all">All properties</option>
-                <option value="villa">Villa</option>
-                <option value="apartment">Apartment</option>
-              </select>
-            </label>
-            <label className="search-field">
-              <span>PRICE RANGE</span>
-              <select value={price} onChange={(event) => setPrice(event.target.value)}>
-                <option value="any">Any price</option>
-                <option value="under-5m">Under EGP 5M</option>
-                <option value="5m-10m">EGP 5M–10M</option>
-                <option value="over-10m">Over EGP 10M</option>
-              </select>
-            </label>
-            <button className="home-search-button" type="submit">
-              Search properties <span aria-hidden="true">↗</span>
-            </button>
-          </form>
-        </div>
-      </section>
+      <HomeSearch />
 
       <section className="home-container featured-section" aria-labelledby="featured-heading">
         <div className="featured-heading-row">
           <div>
             <p className="section-eyebrow">CURATED HOMES</p>
-            <h2 id="featured-heading">Featured properties</h2>
-            <p className="section-description">
-              Browse homes designed around comfort, location, and a life well lived.
-            </p>
+            <h2 id="featured-heading">{featured.length ? "Featured properties" : "Explore properties"}</h2>
+            <p className="section-description">Find spaces designed around comfort, location and your lifestyle.</p>
           </div>
           <Link className="section-link" to="/properties">
-            Explore all properties <span aria-hidden="true">↗</span>
+            Explore all properties <FiArrowUpRight aria-hidden="true" />
           </Link>
         </div>
-        <div className="featured-grid">
-          {featuredProperties.map((property) => {
-            const isFavorite = actions.favoriteIds.includes(property.id);
-
-            return (
-              <article className="featured-card" key={property.id}>
-                <Link to={"/properties/" + property.id}>
-                  <div className="featured-card-image">
-                    <img src={property.image} alt={property.title} loading="lazy" />
-                    <span className="sale-tag">FOR SALE</span>
-                  </div>
-                  <div className="featured-card-body">
-                    <p className="property-location">{property.location}</p>
-                    <h3>{property.title}</h3>
-                    <p className="property-price">EGP {property.price.toLocaleString("en-US")}</p>
-                    <p className="property-details">
-                      {property.bedrooms} beds · {property.bathrooms} baths · {property.area} m²
-                    </p>
-                  </div>
-                </Link>
-                <button
-                  type="button"
-                  className="favorite-symbol"
-                  aria-label={"Favorite " + property.title}
-                  aria-pressed={isFavorite}
-                  onClick={() => actions.onToggleFavorite(property.id)}
-                >
-                  <FiHeart aria-hidden="true" size={19} fill={isFavorite ? "currentColor" : "none"} />
-                </button>
-              </article>
-            );
-          })}
+        <div className={"featured-grid grid grid-cols-1 sm:grid-cols-2" + (listings.length === 3 ? " lg:grid-cols-3" : "")}>
+          {listings.map((property) => <FeaturedCard key={property.id} property={property} actions={actions} />)}
+          {listings.length === 0 && <p className="section-description">No properties available yet.</p>}
         </div>
       </section>
 
-      <section className="home-benefits" aria-label="Why choose HAVENLY">
-        <div className="home-container benefits-grid">
+      <section className="home-benefits" aria-label="How HAVENLY works">
+        <div className="home-container benefits-grid grid grid-cols-1 md:grid-cols-3">
           <div>
-            <span>01</span>
+            <span>01 / DISCOVER</span>
             <h3>Search with ease</h3>
-            <p>Filter by neighborhood, price, and lifestyle.</p>
+            <p>Filter homes by neighborhood, budget and property type.</p>
+            <Link to="/properties">Browse properties <FiArrowUpRight aria-hidden="true" /></Link>
           </div>
           <div>
-            <span>02</span>
+            <span>02 / SHORTLIST</span>
             <h3>Save &amp; compare</h3>
-            <p>Shortlist your favorites at your own pace.</p>
+            <p>Keep the homes you like and compare their details side by side.</p>
+            <Link to="/favorites">Your favorites <FiArrowUpRight aria-hidden="true" /></Link>
           </div>
           <div>
-            <span>03</span>
-            <h3>Connect directly</h3>
-            <p>Contact listing owners and agents easily.</p>
+            <span>03 / CONNECT</span>
+            <h3>Take the next step</h3>
+            <p>Find owner and agent details on each property page.</p>
+            <Link to="/properties">Find a home <FiArrowUpRight aria-hidden="true" /></Link>
           </div>
         </div>
       </section>
@@ -160,17 +77,9 @@ function Home({ actions }) {
       <section className="home-container lifestyle-section" aria-labelledby="lifestyle-heading">
         <p className="section-eyebrow">FIND WHAT FEELS LIKE HOME</p>
         <h2 id="lifestyle-heading">A home for every chapter.</h2>
-        <div className="lifestyle-grid">
-          <Link className="lifestyle-card" to="/properties?type=villa">
-            <span>VILLAS</span>
-            <h3>Distinctive villas</h3>
-            <p>Discover thoughtful spaces <span aria-hidden="true">↗</span></p>
-          </Link>
-          <Link className="lifestyle-card lifestyle-card-secondary" to="/properties?type=apartment">
-            <span>APARTMENTS</span>
-            <h3>City living, refined</h3>
-            <p>Explore elegant apartments <span aria-hidden="true">↗</span></p>
-          </Link>
+        <div className="lifestyle-grid grid grid-cols-1 md:grid-cols-2">
+          <LifestyleCard type="villa" title="Distinctive villas" description="Discover thoughtful spaces" fallback={villaArtwork} />
+          <LifestyleCard type="apartment" title="City living, refined" description="Explore elegant apartments" fallback={apartmentArtwork} />
         </div>
       </section>
     </main>

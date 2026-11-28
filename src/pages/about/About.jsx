@@ -1,5 +1,3 @@
-// About – all colors come from the @theme tokens:
-// charcoal, ivory, sand, warm-gold, dark-gold, dark-surface.
 import { Link } from "react-router-dom";
 import {
   FiSearch,
@@ -20,7 +18,6 @@ import {
 export default function About() {
   return (
     <main className="bg-ivory font-sans text-charcoal dark:bg-charcoal dark:text-ivory">
-      {/* ------------------------------ HERO ------------------------------ */}
       <section className="relative isolate overflow-hidden pt-28 md:pt-32">
         <div className="absolute -left-40 top-20 -z-10 h-[30rem] w-[30rem] rounded-full bg-warm-gold/10 blur-3xl dark:bg-warm-gold/20" />
        

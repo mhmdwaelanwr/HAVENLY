@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, useLocation } from "react-router-dom";
 import Header from "./components/Header";
 import Footer from "./components/Footer";
 import { findProperty } from "./data/properties";
@@ -20,10 +20,11 @@ import Profile from "./pages/profile/Profile";
 import Contact from "./pages/contact/Contact";
 import About from "./pages/about/About";
 import NotFound from "./pages/notFound/NotFound";
-import AdminLayout from './pages/layout/AdminLayout';
+import AdminLayout from "./pages/layout/AdminLayout";
 import ProtectedRoute from "./components/ProtectedRoute";
 import RoleRoute from "./components/RoleRoute";
 import { ROLES } from "./utils/roles";
+
 const FAVORITES_KEY = "havenly.favorites";
 const COMPARE_KEY = "havenly.compare";
 const RECENT_KEY = "havenly.recentlyViewed";
@@ -31,9 +32,17 @@ const COMPARE_LIMIT = 3;
 const RECENT_LIMIT = 10;
 
 const App = () => {
-  const [favoriteIds, setFavoriteIds] = useState(() => readPropertyIds(FAVORITES_KEY));
-  const [compareIds, setCompareIds] = useState(() => readPropertyIds(COMPARE_KEY, COMPARE_LIMIT));
-  const [recentIds, setRecentIds] = useState(() => readPropertyIds(RECENT_KEY, RECENT_LIMIT));
+  const { pathname } = useLocation();
+  const isAdmin = pathname === "/admin" || pathname.startsWith("/admin/");
+  const [favoriteIds, setFavoriteIds] = useState(() =>
+    readPropertyIds(FAVORITES_KEY),
+  );
+  const [compareIds, setCompareIds] = useState(() =>
+    readPropertyIds(COMPARE_KEY, COMPARE_LIMIT),
+  );
+  const [recentIds, setRecentIds] = useState(() =>
+    readPropertyIds(RECENT_KEY, RECENT_LIMIT),
+  );
 
   useEffect(() => {
     savePropertyIds(FAVORITES_KEY, favoriteIds);
@@ -81,71 +90,77 @@ const App = () => {
   };
 
   return (
-    <div>
-      <Header />
-      <Routes>
-        <Route path="/" element={<Home actions={actions} />} />
-        <Route path="/properties" element={<Properties actions={actions} />} />
-        <Route
-          path="/properties/:id"
-          element={
-            <PropertyDetails
-              actions={actions}
-              setRecentIds={setRecentIds}
-              recentLimit={RECENT_LIMIT}
-            />
-          }
-        />
-        <Route
-          path="/properties/:id/contact-agent"
-          element={<ContactAgent />}
-        />
-        <Route
-          path="/favorites"
-          element={
-            <Favorites
-              properties={favoriteIds.map(findProperty)}
-              actions={actions}
-            />
-          }
-        />
-        <Route
-          path="/compare"
-          element={
-            <CompareProperties
-              properties={compareIds.map(findProperty)}
-              limit={COMPARE_LIMIT}
-              onRemove={toggleCompare}
-              onClear={() => setCompareIds([])}
-            />
-          }
-        />
-        <Route
-          path="/recently-viewed"
-          element={
-            <RecentlyViewed
-              properties={recentIds.map(findProperty)}
-              actions={actions}
-              onRemove={removeRecent}
-              onClear={() => setRecentIds([])}
-            />
-          }
-        />
-        <Route path="/login" element={<Login />} />
-        <Route path="/register" element={<Register />} />
-        <Route element={<ProtectedRoute />}>
-          <Route path="/profile" element={<Profile />} />
-        </Route>{" "}
-        <Route path="/contact" element={<Contact />} />
-        <Route path="/about" element={<About />} />
-        <Route path="*" element={<NotFound />} />
-        <Route
-          element={<RoleRoute allowedRoles={[ROLES.OWNER, ROLES.ADMIN]} />}
-        >
-          <Route path="/admin/*" element={<AdminLayout />} />
-        </Route>{" "}
-      </Routes>
-      <Footer />
+    <div className="site-shell">
+      {!isAdmin && <Header />}
+      <div className="site-content">
+        <Routes>
+          <Route path="/" element={<Home actions={actions} />} />
+          <Route
+            path="/properties"
+            element={<Properties actions={actions} />}
+          />
+          <Route
+            path="/properties/:id"
+            element={
+              <PropertyDetails
+                actions={actions}
+                setRecentIds={setRecentIds}
+                recentLimit={RECENT_LIMIT}
+              />
+            }
+          />
+          <Route
+            path="/properties/:id/contact-agent"
+            element={<ContactAgent />}
+          />
+          <Route
+            path="/favorites"
+            element={
+              <Favorites
+                properties={favoriteIds.map(findProperty)}
+                actions={actions}
+              />
+            }
+          />
+          <Route
+            path="/compare"
+            element={
+              <CompareProperties
+                properties={compareIds.map(findProperty)}
+                limit={COMPARE_LIMIT}
+                onRemove={toggleCompare}
+                onClear={() => setCompareIds([])}
+              />
+            }
+          />
+          <Route
+            path="/recently-viewed"
+            element={
+              <RecentlyViewed
+                properties={recentIds.map(findProperty)}
+                actions={actions}
+                onRemove={removeRecent}
+                onClear={() => setRecentIds([])}
+              />
+            }
+          />
+
+          <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
+          <Route element={<ProtectedRoute />}>
+            <Route path="/profile" element={<Profile />} />
+          </Route>
+          <Route path="/contact" element={<Contact />} />
+          <Route path="/about" element={<About />} />
+          <Route path="*" element={<NotFound />} />
+          <Route
+            element={<RoleRoute allowedRoles={[ROLES.OWNER, ROLES.ADMIN]} />}
+          >
+            <Route path="/admin/*" element={<AdminLayout />} />
+          </Route>
+        </Routes>
+      </div>
+      {!isAdmin && <Footer />}
     </div>
   );
 };

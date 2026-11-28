@@ -38,7 +38,7 @@ export default function MyListings() {
 
   return (
     <main className="min-h-screen bg-(color:--havenly-bg) text-(color:--havenly-text)">
-      <div className="mx-auto max-w-6xl px-6 pb-24 pt-28 sm:px-8 md:pt-36 lg:px-12">
+      <div className="mx-auto max-w-6xl px-4 pb-16 pt-10 sm:px-8 md:pt-14 lg:px-12">
         <section>
           <p className="text-[11px] font-medium uppercase tracking-[0.25em] text-(color:--havenly-muted)">
             Account <span className="mx-2">/</span> My listings
@@ -102,7 +102,6 @@ export default function MyListings() {
         </section>
 
         <section className="mt-10 overflow-hidden border border-(color:--havenly-border) bg-(color:--havenly-paper)">
-          {/* Table head (desktop only) */}
           <div className="hidden grid-cols-12 bg-(color:--havenly-soft) px-6 py-4 text-[11px] font-medium uppercase tracking-[0.15em] text-(color:--havenly-muted) md:grid">
             <p className="col-span-5">Property</p>
             <p className="col-span-2">Status</p>
@@ -130,7 +129,6 @@ export default function MyListings() {
                   </div>
                 </div>
 
-                {/* Status */}
                 <p
                   className={
                     property.status === "Published"
@@ -141,12 +139,10 @@ export default function MyListings() {
                   {property.status}
                 </p>
 
-                {/* Price */}
                 <p className="text-right text-xs font-semibold md:col-span-2 md:text-left">
                   {property.price}
                 </p>
 
-                {/* Manage */}
                 <div className="col-span-2 flex items-center gap-3 text-xs md:col-span-3 md:justify-end">
                   <Link
                     to={`/admin/edit-property/${property.id}`}

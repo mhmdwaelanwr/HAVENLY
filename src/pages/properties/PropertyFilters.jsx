@@ -7,7 +7,7 @@ import BathroomsFilter from "./BathroomsFilter";
 const PropertyFilters = ({ filters, setFilters, onApply }) => {
   return (
     <aside className="property-panel h-fit p-5">
-      <h2 className="mb-1 text-base font-semibold">
+      <h2 className="mb-1 text-xl font-medium">
         Refine your search
       </h2>
 

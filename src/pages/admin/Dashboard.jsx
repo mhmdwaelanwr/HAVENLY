@@ -37,8 +37,7 @@ const properties = [
 export default function Dashboard() {
   return (
     <main className="min-h-screen bg-(color:--havenly-bg) text-(color:--havenly-text)">
-      <div className="mx-auto max-w-6xl px-6 pb-24 pt-28 sm:px-8 md:pt-36 lg:px-12">
-        {/* ------------------------------ HEADER ------------------------------ */}
+      <div className="mx-auto max-w-6xl px-4 pb-16 pt-10 sm:px-8 md:pt-14 lg:px-12">
         <section className="flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
           <div>
             <p className="text-[11px] font-medium uppercase tracking-[0.3em] text-(color:--havenly-accent)">
@@ -63,7 +62,6 @@ export default function Dashboard() {
           </Link>
         </section>
 
-        {/* ------------------------------- STATS ------------------------------ */}
         <section className="mt-12 grid gap-5 sm:grid-cols-3">
           <article className="border border-(color:--havenly-border) bg-(color:--havenly-paper) p-6">
             <p className="font-['Playfair_Display',Georgia,serif] text-4xl font-bold">
@@ -93,14 +91,12 @@ export default function Dashboard() {
           </article>
         </section>
 
-        {/* --------------------------- RECENT LISTINGS ------------------------- */}
         <section className="mt-16">
           <h2 className="font-['Playfair_Display',Georgia,serif] text-2xl font-semibold sm:text-3xl">
             Your recent listings
           </h2>
 
           <div className="mt-6 overflow-hidden border border-(color:--havenly-border) bg-(color:--havenly-paper)">
-            {/* Table head (desktop only) */}
             <div className="hidden grid-cols-12 bg-(color:--havenly-soft) px-6 py-3 text-[11px] font-medium uppercase tracking-[0.15em] text-(color:--havenly-muted) md:grid">
               <p className="col-span-5">Property</p>
               <p className="col-span-2">Status</p>
@@ -108,14 +104,12 @@ export default function Dashboard() {
               <p className="col-span-2 text-right">Actions</p>
             </div>
 
-            {/* Rows */}
             <ul className="divide-y divide-(color:--havenly-border)">
               {properties.map((property) => (
                 <li
                   key={property.id}
                   className="grid grid-cols-2 items-center gap-y-3 px-6 py-5 md:grid-cols-12 md:gap-y-0"
                 >
-                  {/* Property */}
                   <div className="col-span-2 flex items-center gap-4 md:col-span-5">
                     <div className="h-12 w-12 shrink-0 bg-(color:--havenly-soft-alt)" />
                     <div className="min-w-0">
@@ -128,7 +122,6 @@ export default function Dashboard() {
                     </div>
                   </div>
 
-                  {/* Status */}
                   <div className="md:col-span-2">
                     <span
                       className={
@@ -141,12 +134,10 @@ export default function Dashboard() {
                     </span>
                   </div>
 
-                  {/* Price */}
                   <p className="text-right text-sm md:col-span-3 md:text-left">
                     {property.price}
                   </p>
 
-                  {/* Actions */}
                   <div className="col-span-2 flex items-center gap-3 text-xs md:col-span-2 md:justify-end">
                     <Link
                       to={`/properties/${property.id}/edit`}
