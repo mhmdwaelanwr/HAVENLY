@@ -76,21 +76,6 @@
   color: #f7f4ef;
 }
 
-.hero-bottom-caption {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  margin: 46px 0 0;
-  color: #d9c6a8;
-  font-size: 11px;
-  letter-spacing: 2px;
-}
-
-.hero-bottom-caption span {
-  width: 46px;
-  height: 2px;
-  background: #d9c6a8;
-}
 
 .home-search-section {
   position: relative;
@@ -230,7 +215,6 @@
   border-radius: var(--havenly-radius-card);
   overflow: hidden;
   background: var(--havenly-paper);
-  transition: box-shadow .2s, transform .2s;
 }
 
 .featured-card:hover {
@@ -358,7 +342,6 @@
   .home-hero-content { padding-block: 65px 110px; }
   .home-hero h1 { font-size: clamp(38px, 11vw, 51px); }
   .hero-description { font-size: 15px; }
-  .hero-bottom-caption { display: none; }
   .home-search-section { margin-top: -52px; }
   .home-search-form { grid-template-columns: 1fr; padding: 15px; gap: 0; }
   .search-field { padding: 12px 0; border-bottom: 1px solid var(--havenly-border); }
@@ -371,10 +354,6 @@
   .lifestyle-photo { height: 210px; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .featured-card { transition: none; }
-  .featured-card:hover { transform: none; }
-}
 
 .home-search-tabs {
   grid-column: 1 / -1; display: flex; align-items: center; gap: 8px;
@@ -400,4 +379,5 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .home-page, .home-search-form, .featured-card, .lifestyle-card, .home-search-tabs button { transition: none; }
+  .featured-card:hover { transform: none; }
 }
