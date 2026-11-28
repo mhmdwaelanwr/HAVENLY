@@ -1,22 +1,26 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, NavLink } from "react-router-dom";
-import { FiMenu, FiMoon, FiSun, FiX, FiArrowUpRight } from "react-icons/fi";
+import { Link, useLocation } from "react-router-dom";
+import { FiMenu, FiMoon, FiSun, FiX, FiUser } from "react-icons/fi";
 import logo from "../assets/havenly-logo.svg";
 import useTheme from "../hooks/useTheme";
 import "./Layout.css";
 
 const navigationLinks = [
-  { label: "Home", to: "/", end: true },
+  { label: "Home", to: "/" },
+  { label: "Buy", to: "/properties?purpose=buy" },
+  { label: "Rent", to: "/properties?purpose=rent" },
   { label: "Properties", to: "/properties" },
-  { label: "Favorites", to: "/favorites" },
   { label: "About", to: "/about" },
-  { label: "Compare", to: "/compare", secondary: true },
-  { label: "Recently Viewed", to: "/recently-viewed", secondary: true },
 ];
 
 function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
   const { theme, toggleTheme } = useTheme();
+  const { pathname, search } = useLocation();
+  const purpose = new URLSearchParams(search).get("purpose");
+  const currentPage = pathname === "/properties" && ["buy", "rent"].includes(purpose)
+    ? pathname + "?purpose=" + purpose
+    : pathname;
   const headerRef = useRef(null);
   const menuButtonRef = useRef(null);
 
@@ -47,7 +51,7 @@ function Header() {
   }, [menuOpen]);
 
   return (
-    <header className="site-header" ref={headerRef}>
+    <header className="site-header public-header" ref={headerRef}>
       <div className="site-header-inner">
         <Link to="/" className="havenly-brand" onClick={closeMenu}>
           <img src={logo} alt="" width="36" height="36" />
@@ -73,39 +77,36 @@ function Header() {
         >
           <div className="navigation-links">
             {navigationLinks.map((link) => (
-              <NavLink
+              <Link
                 key={link.to}
                 to={link.to}
-                end={link.end}
                 onClick={closeMenu}
-                className={({ isActive }) =>
-                  "navigation-link" + (link.secondary ? " navigation-secondary" : "") + (isActive ? " active" : "")
-                }
+                className={"navigation-link" + (currentPage === link.to ? " active" : "")}
+                aria-current={currentPage === link.to ? "page" : undefined}
               >
                 {link.label}
-              </NavLink>
+              </Link>
             ))}
           </div>
 
           <div className="navigation-actions">
             <button
               type="button"
-              className="theme-button"
+              className="theme-button public-theme-toggle"
               onClick={toggleTheme}
               aria-pressed={theme === "dark"}
               aria-label="Dark mode"
               title={theme === "light" ? "Enable dark mode" : "Enable light mode"}
             >
-              {theme === "light" ? <FiMoon aria-hidden="true" /> : <FiSun aria-hidden="true" />}
+              <span className="theme-track" aria-hidden="true">
+                <FiSun /><FiMoon /><span className="theme-thumb" />
+              </span>
               <span className="mobile-theme-label">
                 {theme === "light" ? "Dark mode" : "Light mode"}
               </span>
             </button>
-            <Link to="/login" className="sign-in-link" onClick={closeMenu}>
-              Sign in
-            </Link>
-            <Link to="/admin/add-property" className="list-property-button" onClick={closeMenu}>
-              List a property <FiArrowUpRight aria-hidden="true" />
+            <Link to="/login" className="header-sign-in" onClick={closeMenu}>
+              <FiUser aria-hidden="true" /> Sign in
             </Link>
           </div>
         </nav>

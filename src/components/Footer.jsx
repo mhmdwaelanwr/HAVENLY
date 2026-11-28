@@ -1,27 +1,35 @@
 import { Link } from "react-router-dom";
-import { FiArrowUpRight } from "react-icons/fi";
+import { FaFacebookF, FaWhatsapp, FaLinkedinIn } from "react-icons/fa";
 import "./Layout.css";
 
+const siteUrl = "https://havenly-kappa.vercel.app";
+const shareUrl = encodeURIComponent(siteUrl);
+const socialLinks = [
+  { label: "Share on Facebook", url: "https://www.facebook.com/sharer/sharer.php?u=" + shareUrl, Icon: FaFacebookF },
+  { label: "Share on WhatsApp", url: "https://wa.me/?text=" + shareUrl, Icon: FaWhatsapp },
+  { label: "Share on LinkedIn", url: "https://www.linkedin.com/sharing/share-offsite/?url=" + shareUrl, Icon: FaLinkedinIn },
+];
+
 const footerGroups = [
-  {
-    title: "Explore",
-    links: [
-      { label: "Properties for sale", to: "/properties?purpose=buy" },
-      { label: "Properties for rent", to: "/properties?purpose=rent" },
-      { label: "Favorites", to: "/favorites" },
-      { label: "Compare properties", to: "/compare" },
-      { label: "Recently viewed", to: "/recently-viewed" },
-    ],
-  },
-  {
-    title: "HAVENLY",
-    links: [
-      { label: "About us", to: "/about" },
-      { label: "Contact us", to: "/contact" },
-      { label: "Sign in", to: "/login" },
-      { label: "Create an account", to: "/register" },
-    ],
-  },
+  { title: "Find a home", links: [
+    { label: "All properties", to: "/properties" },
+    { label: "Properties for sale", to: "/properties?purpose=buy" },
+    { label: "Properties for rent", to: "/properties?purpose=rent" },
+    { label: "Villas", to: "/properties?type=villa" },
+    { label: "Apartments", to: "/properties?type=apartment" },
+  ] },
+  { title: "Your account", links: [
+    { label: "Sign in", to: "/login" },
+    { label: "Create an account", to: "/register" },
+    { label: "Saved properties", to: "/favorites" },
+    { label: "Compare properties", to: "/compare" },
+    { label: "Recently viewed", to: "/recently-viewed" },
+  ] },
+  { title: "HAVENLY", links: [
+    { label: "About us", to: "/about" },
+    { label: "Contact us", to: "/contact" },
+    { label: "List a property", to: "/admin/add-property" },
+  ] },
 ];
 
 function Footer() {
@@ -30,10 +38,15 @@ function Footer() {
       <div className="site-footer-inner">
         <div className="footer-intro">
           <Link to="/" className="footer-brand">HAVENLY</Link>
-          <p>Find your place. Discover homes, shortlist your favorites and explore Egypt's neighborhoods.</p>
-          <Link className="footer-list-link" to="/admin/add-property">
-            List a property <FiArrowUpRight aria-hidden="true" />
-          </Link>
+          <p>Find your place. Explore homes across Egypt and discover a neighborhood that feels like yours.</p>
+          <p className="footer-social-label">Share HAVENLY</p>
+          <div className="footer-social flex items-center gap-3">
+            {socialLinks.map(({ label, url, Icon }) => (
+              <a key={label} href={url} target="_blank" rel="noopener noreferrer" aria-label={label} title={label}>
+                <Icon aria-hidden="true" />
+              </a>
+            ))}
+          </div>
         </div>
         {footerGroups.map((group) => (
           <div className="footer-group" key={group.title}>
@@ -49,5 +62,4 @@ function Footer() {
     </footer>
   );
 }
-
 export default Footer;
