@@ -33,6 +33,10 @@ function HomeSearch() {
     <section className="home-search-section" aria-label="Find a property">
       <div className="home-container">
         <form className="home-search-form" onSubmit={handleSearch}>
+          <div className="home-search-tabs" role="group" aria-label="Property purpose">
+            <button type="button" aria-pressed={purpose === "buy"} onClick={() => setPurpose("buy")}>Buy</button>
+            <button type="button" aria-pressed={purpose === "rent"} onClick={() => setPurpose("rent")}>Rent</button>
+          </div>
           <label className="search-field">
             <span>LOCATION</span>
             <span className="search-input-row">
@@ -48,13 +52,6 @@ function HomeSearch() {
                 {locations.map((name) => <option key={name} value={name} />)}
               </datalist>
             </span>
-          </label>
-          <label className="search-field">
-            <span>I'M LOOKING TO</span>
-            <select value={purpose} onChange={(event) => setPurpose(event.target.value)}>
-              <option value="buy">Buy a property</option>
-              <option value="rent">Rent a property</option>
-            </select>
           </label>
           <label className="search-field">
             <span>PROPERTY TYPE</span>
@@ -155,13 +152,11 @@ function Home({ actions }) {
         </div>
         <div className="home-hero-overlay" />
         <div className="home-container home-hero-content">
-          <p className="hero-eyebrow">THE ART OF FINDING HOME</p>
-          <h1 id="home-heading">Find a place<br />that feels like yours.</h1>
+          <p className="hero-eyebrow">DISCOVER YOUR NEXT ADDRESS</p>
+          <h1 id="home-heading">Find a home<br />that feels like you.</h1>
           <p className="hero-description">
-            Explore homes across Egypt, discover your favorite neighborhoods,
-            and find the right space for your next chapter.
+            Buy or rent a home that fits your life. Explore properties across Egypt, from city apartments to spacious villas.
           </p>
-          <p className="hero-bottom-caption"><span aria-hidden="true" /> FIND YOUR PLACE</p>
         </div>
       </section>
 
