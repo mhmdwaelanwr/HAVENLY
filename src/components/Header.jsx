@@ -59,6 +59,19 @@ function Header() {
         </Link>
 
         <button
+          type="button"
+          className="theme-button public-theme-toggle"
+          onClick={toggleTheme}
+          aria-pressed={theme === "dark"}
+          aria-label="Dark mode"
+          title={theme === "light" ? "Enable dark mode" : "Enable light mode"}
+        >
+          <span className="theme-track" aria-hidden="true">
+            <FiSun /><FiMoon /><span className="theme-thumb" />
+          </span>
+        </button>
+
+        <button
           ref={menuButtonRef}
           type="button"
           className="mobile-menu-button"
@@ -90,21 +103,6 @@ function Header() {
           </div>
 
           <div className="navigation-actions">
-            <button
-              type="button"
-              className="theme-button public-theme-toggle"
-              onClick={toggleTheme}
-              aria-pressed={theme === "dark"}
-              aria-label="Dark mode"
-              title={theme === "light" ? "Enable dark mode" : "Enable light mode"}
-            >
-              <span className="theme-track" aria-hidden="true">
-                <FiSun /><FiMoon /><span className="theme-thumb" />
-              </span>
-              <span className="mobile-theme-label">
-                {theme === "light" ? "Dark mode" : "Light mode"}
-              </span>
-            </button>
             <Link to="/login" className="header-sign-in" onClick={closeMenu}>
               <FiUser aria-hidden="true" /> Sign in
             </Link>
