@@ -25,7 +25,7 @@ export default function HomeSearch() {
   return (
     <section className="home-search-section" aria-label="Find a property">
       <div className="home-container">
-        <form className="home-search-form" onSubmit={handleSearch}>
+        <form className="home-search-form grid grid-cols-1 md:grid-cols-2 xl:grid-cols-[1.5fr_1fr_1fr_auto]" onSubmit={handleSearch}>
           <div className="home-search-tabs" role="group" aria-label="Property purpose">
             <button type="button" aria-pressed={purpose === "buy"} onClick={() => setPurpose("buy")}>Buy</button>
             <button type="button" aria-pressed={purpose === "rent"} onClick={() => setPurpose("rent")}>Rent</button>
@@ -67,7 +67,7 @@ export default function HomeSearch() {
               <option value="over-10m">Over EGP 10M</option>
             </select>
           </label>
-          <button className="home-search-button" type="submit">
+          <button className="home-search-button w-full md:col-span-2 xl:col-span-1" type="submit">
             <FiSearch aria-hidden="true" /> Search properties
           </button>
         </form>

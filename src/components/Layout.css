@@ -77,8 +77,6 @@
 .site-footer-inner {
   width: min(1296px, calc(100% - 64px));
   margin: auto;
-  display: grid;
-  grid-template-columns: 1.5fr 1fr 1fr 1fr;
   gap: 32px;
   padding-block: 56px;
 }
@@ -130,8 +128,7 @@
 }
 
 @media (max-width: 700px) {
-  .site-footer-inner { width: calc(100% - 36px); grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 20px; padding-block: 36px; }
-  .footer-intro { grid-column: 1 / -1; }
+  .site-footer-inner { width: calc(100% - 36px); gap: 28px 20px; padding-block: 36px; }
   .footer-brand { font-size: 22px; }
   .footer-bottom { width: calc(100% - 36px); flex-wrap: wrap; }
 }
@@ -196,7 +193,7 @@
 }
 .footer-intro .footer-social-label { margin-bottom: 10px; font-size: 12px; font-weight: 600; }
 .footer-social a {
-  display: grid; place-items: center; width: 40px; height: 40px;
+  display: grid; place-items: center; width: 44px; height: 44px;
   border: 1px solid #55534f; border-radius: 50%; color: #fffefa;
   transition: background-color .2s, color .2s;
 }
@@ -207,7 +204,8 @@
   .public-header .mobile-menu-button { margin-left: 0; }
   .public-header .navigation-links { margin-inline: 0; }
   .public-header .site-navigation { gap: 8px; }
-  .site-footer-inner { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .public-header .navigation-link { min-height: 44px; display: flex; align-items: center; }
+  .public-header .public-theme-toggle { justify-content: center; }
 }
 @media (max-width: 420px) {
   .public-header .site-header-inner { gap: 8px; padding-inline: 12px; }
@@ -215,7 +213,8 @@
   .public-header .havenly-brand span { font-size: 18px; letter-spacing: 1.5px; }
   .public-header .havenly-brand img { width: 30px; height: 30px; }
   .site-footer-inner { gap: 28px 16px; }
-  .footer-group a { overflow-wrap: anywhere; }
+  .footer-group { gap: 4px; }
+  .footer-group a { display: inline-flex; align-items: center; min-height: 44px; overflow-wrap: anywhere; }
 }
 @media (prefers-reduced-motion: reduce) {
   .public-header, .public-theme-toggle *, .header-sign-in, .footer-social a { transition: none; }

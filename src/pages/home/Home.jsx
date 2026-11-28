@@ -45,14 +45,14 @@ function Home({ actions }) {
             Explore all properties <FiArrowUpRight aria-hidden="true" />
           </Link>
         </div>
-        <div className="featured-grid">
+        <div className={"featured-grid grid grid-cols-1 sm:grid-cols-2" + (listings.length === 3 ? " lg:grid-cols-3" : "")}>
           {listings.map((property) => <FeaturedCard key={property.id} property={property} actions={actions} />)}
           {listings.length === 0 && <p className="section-description">No properties available yet.</p>}
         </div>
       </section>
 
       <section className="home-benefits" aria-label="How HAVENLY works">
-        <div className="home-container benefits-grid">
+        <div className="home-container benefits-grid grid grid-cols-1 md:grid-cols-3">
           <div>
             <span>01 / DISCOVER</span>
             <h3>Search with ease</h3>
@@ -77,7 +77,7 @@ function Home({ actions }) {
       <section className="home-container lifestyle-section" aria-labelledby="lifestyle-heading">
         <p className="section-eyebrow">FIND WHAT FEELS LIKE HOME</p>
         <h2 id="lifestyle-heading">A home for every chapter.</h2>
-        <div className="lifestyle-grid">
+        <div className="lifestyle-grid grid grid-cols-1 md:grid-cols-2">
           <LifestyleCard type="villa" title="Distinctive villas" description="Discover thoughtful spaces" fallback={villaArtwork} />
           <LifestyleCard type="apartment" title="City living, refined" description="Explore elegant apartments" fallback={apartmentArtwork} />
         </div>

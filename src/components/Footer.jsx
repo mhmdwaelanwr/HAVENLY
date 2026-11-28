@@ -35,8 +35,8 @@ const footerGroups = [
 function Footer() {
   return (
     <footer className="site-footer">
-      <div className="site-footer-inner">
-        <div className="footer-intro">
+      <div className="site-footer-inner grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-[1.5fr_1fr_1fr_1fr]">
+        <div className="footer-intro sm:col-span-2 lg:col-span-1">
           <Link to="/" className="footer-brand">HAVENLY</Link>
           <p>Find your place. Explore homes across Egypt and discover a neighborhood that feels like yours.</p>
           <p className="footer-social-label">Share HAVENLY</p>
