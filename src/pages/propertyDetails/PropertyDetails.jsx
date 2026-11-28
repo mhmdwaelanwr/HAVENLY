@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { FiMapPin, FiHeart, FiCheck } from "react-icons/fi";
 
+import PropertyImage from "../../components/PropertyImage";
 import { findProperty, formatPrice } from "../../data/properties";
 
 export default function PropertyDetails({
@@ -60,7 +61,7 @@ export default function PropertyDetails({
             {property.location}
           </p>
 
-          <h1 className="mt-3 text-3xl font-bold">
+          <h1 className="property-heading mt-3">
             {property.title}
           </h1>
 
@@ -70,20 +71,23 @@ export default function PropertyDetails({
         </div>
 
         <div className="grid gap-4 md:grid-cols-2">
-          <img
+          <PropertyImage
             src={images[activeImage]}
+            type={property.type}
+            eager
             alt={property.title}
-            className="h-80 w-full object-cover md:h-96"
+            className="h-80 w-full rounded-xl md:h-96"
           />
 
           <div className="grid grid-cols-2 gap-3">
             {images.map((image, index) => (
-              <img
+              <PropertyImage
                 key={index}
                 src={image}
+                type={property.type}
                 alt={property.title}
                 onClick={() => setActiveImage(index)}
-                className="h-36 w-full cursor-pointer object-cover"
+                className="h-36 w-full cursor-pointer rounded-lg"
               />
             ))}
           </div>

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
+import PropertyImage from "../../components/PropertyImage";
 import { findProperty, formatPrice } from "../../data/properties";
 
 const fields = [
@@ -104,7 +105,7 @@ export default function ContactAgent() {
         {property && (
           <div className="grid items-start gap-6 md:grid-cols-[1fr_1.5fr]">
             <aside className="property-panel overflow-hidden" aria-label="Property and agent information">
-              <img src={property.image} alt={property.title} className="h-44 w-full object-cover" />
+              <PropertyImage src={property.image} type={property.type} alt={property.title} className="h-44 w-full object-cover" />
               <div className="p-5">
                 <h2 className="text-lg font-semibold">{property.title}</h2>
                 <p className="property-muted mt-1 text-sm">{property.location}</p>

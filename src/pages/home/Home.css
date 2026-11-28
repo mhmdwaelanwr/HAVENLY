@@ -57,7 +57,7 @@
 .home-page h1,
 .home-page h2,
 .home-page h3 {
-  font-family: "Playfair Display", Georgia, serif;
+  font-family: var(--havenly-font-heading);
   font-weight: 500;
 }
 
@@ -161,7 +161,7 @@
   min-height: 58px;
   padding: 0 20px;
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--havenly-radius-button);
   background: var(--havenly-accent);
   color: var(--havenly-accent-contrast);
   font-size: 14px;
@@ -226,7 +226,7 @@
 .featured-card {
   position: relative;
   border: 1px solid var(--havenly-border);
-  border-radius: 14px;
+  border-radius: var(--havenly-radius-card);
   overflow: hidden;
   background: var(--havenly-paper);
   transition: box-shadow .2s, transform .2s;
@@ -319,7 +319,7 @@
   display: grid;
   grid-template-columns: 46% 1fr;
   min-height: 244px;
-  border-radius: 13px;
+  border-radius: var(--havenly-radius-card);
   overflow: hidden;
   background: var(--havenly-soft);
   color: var(--havenly-text);

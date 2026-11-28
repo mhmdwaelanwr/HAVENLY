@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { FiHeart, FiMapPin } from "react-icons/fi";
 import { Link } from "react-router-dom";
+import PropertyImage from "./PropertyImage";
 import { formatPrice } from "../data/properties";
 
 export default function PropertyCard({ property, actions, showDetailsLink = true, onRemove }) {
@@ -17,10 +18,10 @@ export default function PropertyCard({ property, actions, showDetailsLink = true
 
   return (
     <article className="property-panel overflow-hidden transition hover:shadow-md">
-      <div className="relative h-56 overflow-hidden bg-stone-200">
-        <img src={image} alt={title} className="h-full w-full object-cover" />
+      <div className="property-card-media">
+        <PropertyImage src={image} type={property.type} alt={title} className="h-full w-full" />
         {featured && (
-          <span className="absolute top-4 left-4 rounded-md bg-[#25231f] px-3 py-1.5 text-xs text-white">
+          <span className="absolute top-4 left-4 rounded-md bg-[#fffefa] px-3 py-1.5 text-xs text-[#1f1f1f]">
             Featured
           </span>
         )}
@@ -39,8 +40,8 @@ export default function PropertyCard({ property, actions, showDetailsLink = true
         <p className="property-muted flex items-center gap-1.5 text-sm">
           <FiMapPin aria-hidden="true" /> {location}
         </p>
-        {showDetailsLink && <h3 className="mt-2 text-lg font-semibold">{title}</h3>}
-        <p className="mt-3 text-xl font-bold">{formatPrice(price)}</p>
+        {showDetailsLink && <h3 className="property-card-title mt-2">{title}</h3>}
+        <p className="property-card-price mt-3 text-xl font-bold">{formatPrice(price)}</p>
         <div className="property-muted mt-4 flex flex-wrap gap-x-4 gap-y-1 text-sm">
           <span>{bedrooms} Beds</span>
           <span>{bathrooms} Baths</span>
