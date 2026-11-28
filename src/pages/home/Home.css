@@ -324,6 +324,7 @@
 
 @media (max-width: 1279px) {
   .home-search-form { gap: 12px; }
+  .search-field:nth-child(2) { padding-left: 0; }
   .search-field { padding: 8px 0; border: 0; }
 }
 
@@ -371,7 +372,7 @@
   transition: background-color .25s, color .25s, border-color .25s;
 }
 .featured-card { transition: background-color .25s, color .25s, border-color .25s, box-shadow .2s, transform .2s; }
-@media (max-width: 700px) {
+@media (max-width: 767px) {
   .home-search-tabs { margin-bottom: 8px; }
   .home-popular a { min-height: 44px; display: inline-flex; align-items: center; }
   .featured-card h3 { font-size: 21px; }

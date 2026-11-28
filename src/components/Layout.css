@@ -216,6 +216,10 @@
   .footer-group { gap: 4px; }
   .footer-group a { display: inline-flex; align-items: center; min-height: 44px; overflow-wrap: anywhere; }
 }
+@media (max-width: 359px) {
+  .site-footer-inner { grid-template-columns: 1fr; }
+  .footer-intro { grid-column: 1 / -1; }
+}
 @media (prefers-reduced-motion: reduce) {
   .public-header, .public-theme-toggle *, .header-sign-in, .footer-social a { transition: none; }
 }

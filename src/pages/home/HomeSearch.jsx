@@ -30,7 +30,7 @@ export default function HomeSearch() {
             <button type="button" aria-pressed={purpose === "buy"} onClick={() => setPurpose("buy")}>Buy</button>
             <button type="button" aria-pressed={purpose === "rent"} onClick={() => setPurpose("rent")}>Rent</button>
           </div>
-          <label className="search-field">
+          <label className="search-field md:col-span-2 xl:col-span-1">
             <span>LOCATION</span>
             <span className="search-input-row">
               <FiMapPin aria-hidden="true" />
