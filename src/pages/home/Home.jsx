@@ -4,24 +4,11 @@ import { Link, useNavigate } from "react-router-dom";
 import heroHouse from "../../assets/hero-house.svg";
 import villaArtwork from "../../assets/property-villa.svg";
 import apartmentArtwork from "../../assets/property-apartment.svg";
+import PropertyImage from "../../components/PropertyImage";
 import { properties } from "../../data/properties";
 import "./Home.css";
 
 const heroPhoto = "https://images.unsplash.com/photo-1613490493576-7fde63acd811?w=1600&auto=format&fit=crop&q=85";
-
-function PropertyImage({ src, fallback, alt = "", eager = false }) {
-  const [failed, setFailed] = useState(false);
-
-  return (
-    <img
-      src={failed || !src ? fallback : src}
-      alt={alt}
-      loading={eager ? "eager" : "lazy"}
-      fetchPriority={eager ? "high" : "auto"}
-      onError={() => setFailed(true)}
-    />
-  );
-}
 
 function HomeSearch() {
   const navigate = useNavigate();
@@ -108,13 +95,12 @@ function HomeSearch() {
 
 function FeaturedCard({ property, actions }) {
   const saved = actions.favoriteIds.includes(property.id);
-  const fallback = property.type.toLowerCase() === "apartment" ? apartmentArtwork : villaArtwork;
 
   return (
     <article className="featured-card">
       <Link to={`/properties/${property.id}`} className="featured-card-link">
         <div className="featured-card-image">
-          <PropertyImage key={property.image} src={property.image} fallback={fallback} alt={property.title} />
+          <PropertyImage src={property.image} type={property.type} alt={property.title} />
           <span className="sale-tag">{property.purpose === "rent" ? "FOR RENT" : "FOR SALE"}</span>
         </div>
         <div className="featured-card-body">

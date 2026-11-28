@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import PropertyImage from "../../components/PropertyImage";
 import { formatPrice } from "../../data/properties";
 
 const comparisonRows = [
@@ -47,7 +48,7 @@ const CompareProperties = ({ properties, limit, onRemove, onClear }) => {
                     {properties.map((property) => (
                       <th key={property.id} scope="col" className="min-w-48 px-4 py-5 align-top">
                         <Link to={`/properties/${property.id}`} className="property-link block">
-                          <img src={property.image} alt="" className="mb-3 h-28 w-full rounded-lg object-cover sm:h-36" />
+                          <PropertyImage src={property.image} type={property.type} alt="" className="mb-3 h-28 w-full rounded-lg object-cover sm:h-36" />
                           {property.title}
                         </Link>
                         <button
