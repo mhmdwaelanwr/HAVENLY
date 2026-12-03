@@ -20,10 +20,11 @@ const Header = () => {
   const navigate = useNavigate();
   const { pathname, search } = useLocation();
   const purpose = new URLSearchParams(search).get("purpose");
-  const currentPage =
-    pathname === "/properties" && ["buy", "rent"].includes(purpose)
-      ? pathname + "?purpose=" + purpose
-      : pathname;
+  let currentPage = pathname;
+
+  if (pathname === "/properties" && (purpose === "buy" || purpose === "rent")) {
+    currentPage = pathname + "?purpose=" + purpose;
+  }
   const headerRef = useRef(null);
   const menuButtonRef = useRef(null);
 
@@ -91,17 +92,15 @@ const Header = () => {
           aria-label="Main navigation"
         >
           <div className="navigation-links">
-            {navigationLinks.map((link) => (
+            {navigationLinks.map(({ label, to }) => (
               <Link
-                key={link.to}
-                to={link.to}
+                key={to}
+                to={to}
                 onClick={closeMenu}
-                className={
-                  "navigation-link" + (currentPage === link.to ? " active" : "")
-                }
-                aria-current={currentPage === link.to ? "page" : undefined}
+                className={currentPage === to ? "navigation-link active" : "navigation-link"}
+                aria-current={currentPage === to ? "page" : undefined}
               >
-                {link.label}
+                {label}
               </Link>
             ))}
           </div>

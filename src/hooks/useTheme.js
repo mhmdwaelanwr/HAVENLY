@@ -3,14 +3,16 @@ import { useEffect, useState } from "react";
 const THEME_KEY = "havenly-theme";
 
 const getTheme = () => {
-  const active = document.documentElement.dataset.theme;
-  const fallback = active === "light" || active === "dark"
-    ? active
-    : window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  let fallback = document.documentElement.dataset.theme;
+
+  if (fallback !== "light" && fallback !== "dark") {
+    fallback = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  }
 
   try {
     const saved = localStorage.getItem(THEME_KEY);
-    return saved === "light" || saved === "dark" ? saved : fallback;
+    if (saved === "light" || saved === "dark") return saved;
+    return fallback;
   } catch {
     return fallback;
   }
