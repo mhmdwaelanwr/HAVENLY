@@ -16,7 +16,8 @@ const HomeSearch = () => {
   function handleSearch(event) {
     event.preventDefault();
     const params = new URLSearchParams();
-    if (location.trim()) params.set("location", location.trim());
+    const city = location.trim();
+    if (city) params.set("location", city);
     params.set("purpose", purpose);
     if (type !== "all") params.set("type", type);
     if (!isRent && price !== "any") params.set("price", price);

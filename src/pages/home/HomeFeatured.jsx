@@ -5,7 +5,7 @@ import FeaturedCard from "./FeaturedCard";
 
 const HomeFeatured = ({ actions }) => {
   const featured = properties.filter((property) => property.featured);
-  const listings = featured.length ? featured.slice(0, 3) : properties.slice(0, 3);
+  const listings = (featured.length ? featured : properties).slice(0, 3);
 
   return (
     <section className="home-container featured-section" aria-labelledby="featured-heading">
