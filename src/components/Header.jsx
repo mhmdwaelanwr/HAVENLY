@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { FiMenu, FiMoon, FiSun, FiX, FiUser } from "react-icons/fi";
+import { FiMenu, FiX, FiUser } from "react-icons/fi";
 import { useAuth } from "../hooks/useAuth";
 import logo from "../assets/havenly-logo.svg";
-import useTheme from "../hooks/useTheme";
+import ThemeToggle from "./ThemeToggle";
 import "./Layout.css";
 
 const navigationLinks = [
@@ -14,11 +14,10 @@ const navigationLinks = [
   { label: "About", to: "/about" },
 ];
 
-function Header() {
+const Header = () => {
   const [menuOpen, setMenuOpen] = useState(false);
   const { isAuthenticated, user, logout } = useAuth();
   const navigate = useNavigate();
-  const { theme, toggleTheme } = useTheme();
   const { pathname, search } = useLocation();
   const purpose = new URLSearchParams(search).get("purpose");
   const currentPage =
@@ -68,20 +67,7 @@ function Header() {
           <span>HAVENLY</span>
         </Link>
 
-        <button
-          type="button"
-          className="theme-button public-theme-toggle"
-          onClick={toggleTheme}
-          aria-pressed={theme === "dark"}
-          aria-label="Dark mode"
-          title={theme === "light" ? "Enable dark mode" : "Enable light mode"}
-        >
-          <span className="theme-track" aria-hidden="true">
-            <FiSun />
-            <FiMoon />
-            <span className="theme-thumb" />
-          </span>
-        </button>
+        <ThemeToggle />
 
         <button
           ref={menuButtonRef}
@@ -128,7 +114,7 @@ function Header() {
                   className="header-sign-in"
                   onClick={closeMenu}
                 >
-                  <FiUser aria-hidden="true" /> {user.full_name.split(" ")[0]}
+                  <FiUser aria-hidden="true" /> {user?.full_name?.split(" ")[0] || "Profile"}
                 </Link>
                 <button
                   type="button"
@@ -148,6 +134,6 @@ function Header() {
       </div>
     </header>
   );
-}
+};
 
 export default Header;

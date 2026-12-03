@@ -3,12 +3,13 @@ import { FiMapPin, FiSearch } from "react-icons/fi";
 import { Link, useNavigate } from "react-router-dom";
 import { properties } from "../../data/properties";
 
-export default function HomeSearch() {
+const HomeSearch = () => {
   const navigate = useNavigate();
   const [location, setLocation] = useState("");
   const [purpose, setPurpose] = useState("buy");
   const [type, setType] = useState("all");
   const [price, setPrice] = useState("any");
+  const isRent = purpose === "rent";
   const types = [...new Set(properties.map((property) => property.type))];
   const locations = [...new Set(properties.map((property) => property.location))];
 
@@ -18,7 +19,7 @@ export default function HomeSearch() {
     if (location.trim()) params.set("location", location.trim());
     params.set("purpose", purpose);
     if (type !== "all") params.set("type", type);
-    if (purpose === "buy" && price !== "any") params.set("price", price);
+    if (!isRent && price !== "any") params.set("price", price);
     navigate("/properties?" + params.toString());
   }
 
@@ -54,11 +55,11 @@ export default function HomeSearch() {
             </select>
           </label>
           <label className="search-field">
-            <span>{purpose === "rent" ? "PRICE (ANY)" : "PRICE RANGE"}</span>
+            <span>{isRent ? "PRICE (ANY)" : "PRICE RANGE"}</span>
             <select
-              value={purpose === "rent" ? "any" : price}
-              disabled={purpose === "rent"}
-              title={purpose === "rent" ? "Rental price ranges are not available yet" : "Select a purchase price range"}
+              value={isRent ? "any" : price}
+              disabled={isRent}
+              title={isRent ? "Rental price ranges are not available yet" : "Select a purchase price range"}
               onChange={(event) => setPrice(event.target.value)}
             >
               <option value="any">Any price</option>
@@ -82,4 +83,6 @@ export default function HomeSearch() {
       </div>
     </section>
   );
-}
+};
+
+export default HomeSearch;

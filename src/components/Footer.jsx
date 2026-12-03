@@ -32,7 +32,7 @@ const footerGroups = [
   ] },
 ];
 
-function Footer() {
+const Footer = () => {
   return (
     <footer className="site-footer">
       <div className="site-footer-inner grid grid-cols-2 lg:grid-cols-4 xl:grid-cols-[1.5fr_1fr_1fr_1fr]">
@@ -48,10 +48,12 @@ function Footer() {
             ))}
           </div>
         </div>
-        {footerGroups.map((group) => (
-          <div className="footer-group" key={group.title}>
-            <h2>{group.title}</h2>
-            {group.links.map((link) => <Link key={link.to} to={link.to}>{link.label}</Link>)}
+        {footerGroups.map(({ title, links }) => (
+          <div className="footer-group" key={title}>
+            <h2>{title}</h2>
+            {links.map(({ to, label }) => (
+              <Link key={to} to={to}>{label}</Link>
+            ))}
           </div>
         ))}
       </div>
@@ -61,5 +63,6 @@ function Footer() {
       </div>
     </footer>
   );
-}
+};
+
 export default Footer;
