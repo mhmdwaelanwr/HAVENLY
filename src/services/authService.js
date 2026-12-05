@@ -1,5 +1,5 @@
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000/api";
-const USE_MOCK = true;
+const USE_MOCK = false;
 
 async function request(path, options = {}) {
   const token = localStorage.getItem("token");
