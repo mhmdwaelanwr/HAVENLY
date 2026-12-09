@@ -4,7 +4,8 @@ import { Link, useParams } from "react-router-dom";
 import { FiMapPin, FiHeart, FiCheck } from "react-icons/fi";
 
 import PropertyImage from "../../components/PropertyImage";
-import { findProperty, formatPrice } from "../../data/properties";
+import { formatPrice } from "../../data/properties";
+import { getPropertyById } from "../../services/propertyService";
 
 export default function PropertyDetails({
   actions,
@@ -13,9 +14,34 @@ export default function PropertyDetails({
 }) {
   const { id } = useParams();
 
-  const property = findProperty(id);
-
+  const [property, setProperty] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
   const [activeImage, setActiveImage] = useState(0);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    setLoading(true);
+    setError("");
+    setActiveImage(0);
+
+    getPropertyById(id, controller.signal)
+      .then((data) => {
+        setProperty(data ? { ...data, id: data.id || data._id } : null);
+      })
+      .catch((err) => {
+        if (err.name !== "AbortError") {
+          setError(err.message || "Failed to load property details");
+        }
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
+      });
+
+    return () => controller.abort();
+  }, [id]);
 
   // Add property to recently viewed
   useEffect(() => {
@@ -31,6 +57,25 @@ export default function PropertyDetails({
   const isFavorite = property
     ? actions.favoriteIds.includes(property.id)
     : false;
+
+  if (loading) {
+    return (
+      <main className="property-theme min-h-screen p-10 text-center">
+        <p className="property-muted">Loading property details...</p>
+      </main>
+    );
+  }
+
+  if (error) {
+    return (
+      <main className="property-theme min-h-screen p-10 text-center">
+        <p className="text-red-500">{error}</p>
+        <Link to="/properties" className="property-button mt-5 inline-block">
+          Back to Properties
+        </Link>
+      </main>
+    );
+  }
 
   if (!property) {
     return (
