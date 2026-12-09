@@ -37,10 +37,10 @@ function validate(form) {
 }
 
 const inputClass =
-  "w-full rounded-lg border border-[#D9C6A8] bg-white px-3.5 py-3 text-base text-[#1F1F1F] focus:outline-none focus:ring-2 focus:ring-[#6D5339] aria-invalid:border-red-600";
+  "w-full rounded-lg border border-[var(--havenly-border)] bg-[var(--havenly-paper)] px-3.5 py-3 text-base text-[var(--havenly-text)] focus:outline-none focus:ring-2 focus:ring-[var(--havenly-accent)] aria-invalid:border-[var(--destructive)]";
 
-const labelClass = "text-sm font-semibold text-[#1F1F1F]";
-const errorClass = "text-sm text-red-700";
+const labelClass = "text-sm font-semibold text-[var(--havenly-text)]";
+const errorClass = "text-sm text-[var(--destructive)]";
 
 const Register = () => {
   const { register, isAuthenticated, loading } = useAuth();
@@ -95,12 +95,12 @@ const Register = () => {
   }
 
   return (
-    <main className="flex min-h-[70vh] items-center justify-center bg-[#F7F4EF] px-4 py-10 sm:py-16">
-      <section className="w-full max-w-md rounded-2xl border border-[#E6DFD3] bg-white p-6 sm:p-10">
-        <h1 className="mb-1 font-serif text-3xl text-[#1F1F1F] sm:text-4xl">
+    <main className="flex min-h-[70vh] items-center justify-center bg-[var(--havenly-bg)] px-4 py-10 sm:py-16">
+      <section className="w-full max-w-md rounded-2xl border border-[var(--havenly-border)] bg-[var(--havenly-paper)] p-6 sm:p-10">
+        <h1 className="mb-1 font-serif text-3xl text-[var(--havenly-text)] sm:text-4xl">
           Create account
         </h1>
-        <p className="mb-7 text-[#6D5339]">
+        <p className="mb-7 text-[var(--havenly-accent)]">
           Join HAVENLY to save and list properties
         </p>
 
@@ -211,7 +211,7 @@ const Register = () => {
                 type="button"
                 onClick={() => setShowPassword((v) => !v)}
                 aria-label={showPassword ? "Hide password" : "Show password"}
-                className="absolute right-2 top-1/2 -translate-y-1/2 p-2 text-[#6D5339]"
+                className="absolute right-2 top-1/2 -translate-y-1/2 p-2 text-[var(--havenly-accent)]"
               >
                 {showPassword ? <FiEyeOff /> : <FiEye />}
               </button>
@@ -250,7 +250,7 @@ const Register = () => {
           {serverError && (
             <p
               role="alert"
-              className="rounded-lg bg-red-50 px-3.5 py-3 text-sm text-red-800"
+              className="rounded-lg bg-red-50 px-3.5 py-3 text-sm text-[var(--destructive)] dark:bg-red-950/40"
             >
               {serverError}
             </p>
@@ -259,17 +259,17 @@ const Register = () => {
           <button
             type="submit"
             disabled={submitting}
-            className="w-full rounded-lg bg-[#1F1F1F] py-3.5 font-semibold text-white transition hover:bg-[#6D5339] disabled:cursor-not-allowed disabled:opacity-60"
+            className="w-full rounded-lg bg-[var(--havenly-text)] py-3.5 font-semibold text-[var(--havenly-paper)] transition hover:bg-[var(--havenly-accent)] hover:text-[var(--havenly-accent-contrast)] disabled:cursor-not-allowed disabled:opacity-60"
           >
             {submitting ? "Creating account..." : "Create account"}
           </button>
         </form>
 
-        <p className="mt-6 text-center text-sm text-[#1F1F1F]">
+        <p className="mt-6 text-center text-sm text-[var(--havenly-text)]">
           Already have an account?{" "}
           <Link
             to="/login"
-            className="font-semibold text-[#6D5339] hover:underline"
+            className="font-semibold text-[var(--havenly-accent)] hover:underline"
           >
             Sign in
           </Link>
