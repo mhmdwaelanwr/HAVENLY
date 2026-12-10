@@ -11,11 +11,8 @@ export default function AddProperty() {
       <p className="form-hint mb-8">Fill in the details below to list a new property.</p>
       <PropertyForm
         submitLabel="Create property"
-        onSubmit={async (data) => {
-          await apiRequest("/admin/properties", {
-            method: "POST",
-            body: { ...data, images: data.image ? [data.image] : [] },
-          });
+        onSubmit={async (body) => {
+          await apiRequest("/admin/properties", { method: "POST", body });
           navigate("/admin/my-listings");
         }}
       />

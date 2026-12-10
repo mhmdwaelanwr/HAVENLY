@@ -2,11 +2,12 @@ const apiBase = (import.meta.env.VITE_API_URL || "http://localhost:5000/api").re
 
 export async function apiRequest(path, { method = "GET", token = localStorage.getItem("token"), body, signal } = {}) {
   const headers = {};
+  const multipart = body instanceof FormData;
   if (token) headers.Authorization = `Bearer ${token}`;
-  if (body !== undefined) headers["Content-Type"] = "application/json";
+  if (body !== undefined && !multipart) headers["Content-Type"] = "application/json";
 
   const response = await fetch(`${apiBase}${path}`, {
-    method, headers, signal, body: body === undefined ? undefined : JSON.stringify(body),
+    method, headers, signal, body: multipart ? body : JSON.stringify(body),
   });
   if (response.status === 204) return null;
 

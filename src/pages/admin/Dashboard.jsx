@@ -144,14 +144,14 @@ const Dashboard = ({ user }) => {
                         />
                         {property.status === "Published" ? (
                           <Link to={`/properties/${property.id}`} className="font-medium text-slate-900 hover:underline">{property.title}</Link>
-                        ) : <span className="font-medium">{property.title} · Draft</span>}
+                        ) : <span className="font-medium">{property.title} · {property.deletionPending ? "Deleting" : "Draft"}</span>}
                       </div>
                     </td>
                     <td className="px-5 py-3 text-slate-600">{property.location}</td>
                     <td className="px-5 py-3 text-slate-600">{property.type}</td>
                     <td className="px-5 py-3 text-slate-900">{formatPrice(Number(property.price) || 0)}</td>
                     <td className="px-5 py-3 text-right">
-                      {property.owner === user.id && <Link
+                      {property.owner === user.id && !property.deletionPending && <Link
                         to={`/admin/edit-property/${property.id}`}
                         className="inline-flex items-center gap-1 text-slate-600 hover:text-slate-900"
                       >
