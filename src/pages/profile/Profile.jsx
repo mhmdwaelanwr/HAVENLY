@@ -24,10 +24,10 @@ function validate(form) {
 }
 
 const inputClass =
-  "w-full rounded-lg border border-[#D9C6A8] bg-white px-3.5 py-3 text-base text-[#1F1F1F] focus:outline-none focus:ring-2 focus:ring-[#6D5339] aria-invalid:border-red-600 disabled:bg-[#F7F4EF] disabled:text-[#6D5339]";
+  "w-full rounded-lg border border-[var(--havenly-border)] bg-[var(--havenly-paper)] px-3.5 py-3 text-base text-[var(--havenly-text)] focus:outline-none focus:ring-2 focus:ring-[var(--havenly-accent)] aria-invalid:border-[var(--destructive)] disabled:bg-[var(--havenly-soft)] disabled:text-[var(--havenly-muted)]";
 
-const labelClass = "text-sm font-semibold text-[#1F1F1F]";
-const errorClass = "text-sm text-red-700";
+const labelClass = "text-sm font-semibold";
+const errorClass = "text-sm text-[var(--destructive)]";
 
 const Profile = () => {
   const { user, setUser, logout } = useAuth();
@@ -85,17 +85,17 @@ const Profile = () => {
   const initial = (user?.full_name || "?").trim().charAt(0).toUpperCase();
 
   return (
-    <main className="flex min-h-[70vh] items-center justify-center bg-[#F7F4EF] px-4 py-10 sm:py-16">
-      <section className="w-full max-w-md rounded-2xl border border-[#E6DFD3] bg-white p-6 sm:p-10">
+    <main className="flex min-h-[70vh] items-center justify-center bg-[var(--havenly-bg)] px-4 py-10 text-[var(--havenly-text)] sm:py-16">
+      <section className="w-full max-w-md rounded-2xl border border-[var(--havenly-border)] bg-[var(--havenly-paper)] p-6 sm:p-10">
         <div className="mb-7 flex items-center gap-4">
-          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[#1F1F1F] font-serif text-2xl text-white">
+          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[var(--havenly-text)] font-serif text-2xl text-[var(--havenly-paper)]">
             {initial}
           </div>
           <div className="min-w-0">
-            <h1 className="truncate font-serif text-2xl text-[#1F1F1F] sm:text-3xl">
+            <h1 className="truncate font-serif text-2xl sm:text-3xl">
               {user?.full_name}
             </h1>
-            <p className="text-sm text-[#6D5339]">
+            <p className="text-sm text-[var(--havenly-accent)]">
               {ROLE_LABELS[user?.role] || user?.role}
             </p>
           </div>
@@ -164,7 +164,7 @@ const Profile = () => {
           {serverError && (
             <p
               role="alert"
-              className="rounded-lg bg-red-50 px-3.5 py-3 text-sm text-red-800"
+              className="rounded-lg bg-red-50 px-3.5 py-3 text-sm text-[var(--destructive)] dark:bg-red-950/40"
             >
               {serverError}
             </p>
@@ -173,7 +173,7 @@ const Profile = () => {
           {success && (
             <p
               role="status"
-              className="rounded-lg bg-green-50 px-3.5 py-3 text-sm text-green-800"
+              className="rounded-lg bg-green-50 px-3.5 py-3 text-sm text-green-800 dark:bg-green-950/40 dark:text-green-200"
             >
               {success}
             </p>
@@ -182,7 +182,7 @@ const Profile = () => {
           <button
             type="submit"
             disabled={saving || unchanged}
-            className="w-full rounded-lg bg-[#1F1F1F] py-3.5 font-semibold text-white transition hover:bg-[#6D5339] disabled:cursor-not-allowed disabled:opacity-60"
+            className="w-full rounded-lg bg-[var(--havenly-text)] py-3.5 font-semibold text-[var(--havenly-paper)] transition enabled:hover:bg-[var(--havenly-accent)] enabled:hover:text-[var(--havenly-accent-contrast)] disabled:cursor-not-allowed disabled:opacity-60"
           >
             {saving ? "Saving..." : "Save changes"}
           </button>
@@ -191,7 +191,7 @@ const Profile = () => {
         <button
           type="button"
           onClick={handleLogout}
-          className="mt-4 w-full rounded-lg border border-[#D9C6A8] py-3.5 font-semibold text-[#1F1F1F] transition hover:border-[#6D5339] hover:text-[#6D5339]"
+          className="mt-4 w-full rounded-lg border border-[var(--havenly-border)] py-3.5 font-semibold transition hover:border-[var(--havenly-accent)] hover:text-[var(--havenly-accent)]"
         >
           Log out
         </button>
