@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { FiMenu, FiX, FiUser } from "react-icons/fi";
 import { useAuth } from "../hooks/useAuth";
+import { ROLES } from "../utils/roles";
 import logo from "../assets/havenly-logo.svg";
 import ThemeToggle from "./ThemeToggle";
 import "./Layout.css";
@@ -17,7 +18,10 @@ const navigationLinks = [
 
 const Header = () => {
   const [menuOpen, setMenuOpen] = useState(false);
-  const { isAuthenticated, user, logout } = useAuth();
+  const { isAuthenticated, user, role, logout } = useAuth();
+  const visibleLinks = role === ROLES.ADMIN
+    ? [...navigationLinks, { label: "Admin", to: "/admin" }]
+    : navigationLinks;
   const navigate = useNavigate();
   const { pathname, search } = useLocation();
   const purpose = new URLSearchParams(search).get("purpose");
@@ -93,7 +97,7 @@ const Header = () => {
           aria-label="Main navigation"
         >
           <div className="navigation-links">
-            {navigationLinks.map(({ label, to }) => (
+            {visibleLinks.map(({ label, to }) => (
               <Link
                 key={to}
                 to={to}
