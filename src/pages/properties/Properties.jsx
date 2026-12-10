@@ -1,8 +1,10 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import PropertyFilters from "./PropertyFilters";
 import PropertyCard from "../../components/PropertyCard";
-import { properties } from "../../data/properties";
+import { getProperties } from "../../services/propertyService";
+
+const PROPERTY_TYPES = ["Apartment", "Villa", "House", "Townhouse", "Studio"];
 
 const priceRanges = {
   "under-5m": { minPrice: "", maxPrice: "4999999" },
@@ -16,7 +18,7 @@ function filtersFromSearch(params) {
   const range = priceRanges[params.get("price")];
 
   return {
-    type: properties.find((property) => property.type.toLowerCase() === type)?.type ?? "All Types",
+    type: PROPERTY_TYPES.find((item) => item.toLowerCase() === type) ?? "All Types",
     purpose: purpose === "buy" || purpose === "rent" ? purpose : "",
     location: params.get("location") ?? "",
     minPrice: range?.minPrice ?? "",
@@ -29,30 +31,67 @@ function filtersFromSearch(params) {
 const PropertyListing = ({ actions, initialFilters }) => {
   const [filters, setFilters] = useState(initialFilters);
   const [sortBy, setSortBy] = useState("default");
+  const [page, setPage] = useState(1);
+  const [propertiesList, setPropertiesList] = useState([]);
+  const [pagination, setPagination] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
-  const filteredProperties = properties.filter((property) => {
-    return (
-      (filters.type === "All Types" || property.type === filters.type) &&
-      (!filters.purpose || property.purpose === filters.purpose) &&
-      property.location.toLowerCase().includes(filters.location.toLowerCase()) &&
-      (!filters.minPrice || property.price >= Number(filters.minPrice)) &&
-      (!filters.maxPrice || property.price <= Number(filters.maxPrice)) &&
-      (!filters.bedrooms || property.bedrooms >= Number(filters.bedrooms)) &&
-      (!filters.bathrooms || property.bathrooms >= Number(filters.bathrooms))
-    );
-  });
+  useEffect(() => {
+    const controller = new AbortController();
 
-  const sortedProperties = [...filteredProperties].sort((a, b) => {
-    if (sortBy === "low") {
-      return a.price - b.price;
-    }
+    getProperties(
+      {
+        type: filters.type !== "All Types" ? filters.type : undefined,
+        purpose: filters.purpose || undefined,
+        location: filters.location.trim() || undefined,
+        minPrice: filters.minPrice || undefined,
+        maxPrice: filters.maxPrice || undefined,
+        bedrooms: filters.bedrooms || undefined,
+        bathrooms: filters.bathrooms || undefined,
+        sortBy: sortBy !== "default" ? sortBy : undefined,
+        page,
+      },
+      controller.signal
+    )
+      .then(({ data, pagination: pageInfo }) => {
+        if (!controller.signal.aborted) {
+          setPropertiesList(data);
+          setPagination(pageInfo);
+        }
+      })
+      .catch((err) => {
+        if (!controller.signal.aborted) {
+          setError(err.message || "Failed to load properties");
+        }
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
+      });
 
-    if (sortBy === "high") {
-      return b.price - a.price;
-    }
+    return () => controller.abort();
+  }, [filters, sortBy, page]);
 
-    return 0;
-  });
+  function startLoading() {
+    setLoading(true);
+    setError("");
+  }
+
+  function handlePageChange(nextPage) {
+    if (nextPage === page) return;
+    startLoading();
+    setPage(nextPage);
+  }
+
+  const handleFiltersChange = (nextFilters) => {
+    startLoading();
+    setPage(1);
+    setFilters(nextFilters);
+  };
+
+  const totalCount = pagination?.totalProperties ?? propertiesList.length;
 
   return (
     <main className="property-theme min-h-screen px-6 py-10">
@@ -69,8 +108,8 @@ const PropertyListing = ({ actions, initialFilters }) => {
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-[280px_1fr]">
           <PropertyFilters
             filters={filters}
-            setFilters={setFilters}
-            onApply={() => console.log(filters)}
+            setFilters={handleFiltersChange}
+            onApply={() => handlePageChange(1)}
           />
 
           <section>
@@ -80,13 +119,18 @@ const PropertyListing = ({ actions, initialFilters }) => {
                   Available Properties
                 </h2>
                 <p className="mt-1 text-sm property-muted">
-                  {sortedProperties.length} Properties Found
+                  {loading ? "Loading properties..." : `${totalCount} Properties Found`}
                 </p>
               </div>
 
               <select
                 value={sortBy}
-                onChange={(e) => setSortBy(e.target.value)}
+                onChange={(e) => {
+                  if (e.target.value === sortBy) return;
+                  startLoading();
+                  setPage(1);
+                  setSortBy(e.target.value);
+                }}
                 aria-label="Sort properties"
                 className="property-input listing-sort"
               >
@@ -96,17 +140,53 @@ const PropertyListing = ({ actions, initialFilters }) => {
               </select>
             </div>
 
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-2">
-              {sortedProperties.length > 0 ? (
-                sortedProperties.map((property) => (
-                  <PropertyCard key={property.id} property={property} actions={actions} />
-                ))
-              ) : (
-                <p className="col-span-full py-10 text-center property-muted">
-                  No properties found. Try changing your filters.
-                </p>
-              )}
-            </div>
+            {error ? (
+              <p className="py-10 text-center text-red-500">{error}</p>
+            ) : loading ? (
+              <p className="py-10 text-center property-muted">Loading properties...</p>
+            ) : (
+              <>
+                <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-2">
+                  {propertiesList.length > 0 ? (
+                    propertiesList.map((property) => (
+                      <PropertyCard
+                        key={property.id || property._id}
+                        property={{ ...property, id: property.id || property._id }}
+                        actions={actions}
+                      />
+                    ))
+                  ) : (
+                    <p className="col-span-full py-10 text-center property-muted">
+                      No properties found. Try changing your filters.
+                    </p>
+                  )}
+                </div>
+
+                {pagination && pagination.totalPages > 1 && (
+                  <div className="mt-8 flex items-center justify-center gap-4">
+                    <button
+                      type="button"
+                      disabled={!pagination.hasPrevPage}
+                      onClick={() => handlePageChange(page - 1)}
+                      className="property-button disabled:opacity-50"
+                    >
+                      Previous
+                    </button>
+                    <span className="text-sm property-muted">
+                      Page {pagination.currentPage} of {pagination.totalPages}
+                    </span>
+                    <button
+                      type="button"
+                      disabled={!pagination.hasNextPage}
+                      onClick={() => handlePageChange(page + 1)}
+                      className="property-button disabled:opacity-50"
+                    >
+                      Next
+                    </button>
+                  </div>
+                )}
+              </>
+            )}
           </section>
         </div>
       </div>

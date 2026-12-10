@@ -49,12 +49,12 @@ const Footer = () => {
           </div>
         </div>
         {footerGroups.map(({ title, links }) => (
-          <div className="footer-group" key={title}>
+          <nav className="footer-group" key={title} aria-label={title + " footer navigation"}>
             <h2>{title}</h2>
             {links.map(({ to, label }) => (
               <Link key={to} to={to}>{label}</Link>
             ))}
-          </div>
+          </nav>
         ))}
       </div>
       <div className="footer-bottom">

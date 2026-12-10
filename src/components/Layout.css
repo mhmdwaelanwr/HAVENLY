@@ -223,3 +223,20 @@
 @media (prefers-reduced-motion: reduce) {
   .public-header, .public-theme-toggle *, .header-sign-in, .footer-social a { transition: none; }
 }
+
+@media (min-width: 1121px) and (max-width: 1280px) {
+  .public-header .site-header-inner { gap: 16px; padding-inline: 20px; }
+  .public-header .navigation-links { gap: 16px; }
+  .public-header .navigation-actions { gap: 8px; }
+  .public-header .header-sign-in { padding-inline: 10px; }
+}
+
+.public-header .navigation-actions .header-sign-in {
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 1120px) {
+  .public-header .navigation-actions .header-sign-in { max-width: none; }
+}

@@ -19,7 +19,7 @@ export default function PropertyCard({ property, actions, showDetailsLink = true
   return (
     <article className="property-panel overflow-hidden transition hover:shadow-md">
       <div className="property-card-media">
-        <PropertyImage src={image} type={property.type} alt={title} className="h-full w-full" />
+        <PropertyImage src={image || property.images?.[0]} type={property.type} alt={title} className="h-full w-full" />
         {featured && (
           <span className="absolute top-4 left-4 rounded-md bg-[#fffefa] px-3 py-1.5 text-xs text-[#1f1f1f]">
             Featured
@@ -29,8 +29,9 @@ export default function PropertyCard({ property, actions, showDetailsLink = true
           type="button"
           aria-label={`Favorite ${title}`}
           aria-pressed={isFavorite}
-          onClick={() => actions.onToggleFavorite(id)}
-          className="property-heart absolute top-4 right-4 grid size-11 place-items-center rounded-full shadow-sm"
+          disabled={actions.favoritesLoading || actions.pendingFavoriteIds.includes(id)}
+          onClick={() => actions.onToggleFavorite(property)}
+          className="property-heart absolute top-4 right-4 grid size-11 place-items-center rounded-full shadow-sm disabled:opacity-60"
         >
           <FiHeart aria-hidden="true" size={19} fill={isFavorite ? "currentColor" : "none"} />
         </button>

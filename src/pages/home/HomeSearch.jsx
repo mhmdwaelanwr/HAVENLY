@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { FiMapPin, FiSearch } from "react-icons/fi";
 import { Link, useNavigate } from "react-router-dom";
-import { properties } from "../../data/properties";
+import { getProperties } from "../../services/propertyService";
 
 const HomeSearch = () => {
   const navigate = useNavigate();
@@ -9,9 +9,23 @@ const HomeSearch = () => {
   const [purpose, setPurpose] = useState("buy");
   const [type, setType] = useState("all");
   const [price, setPrice] = useState("any");
+  const [properties, setProperties] = useState([]);
+  const [suggestionsError, setSuggestionsError] = useState(false);
   const isRent = purpose === "rent";
-  const types = [...new Set(properties.map((property) => property.type))];
-  const locations = [...new Set(properties.map((property) => property.location))];
+
+  useEffect(() => {
+    const controller = new AbortController();
+    getProperties({ limit: 100 }, controller.signal)
+      .then(({ data }) => {
+        if (!controller.signal.aborted) setProperties(data);
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setSuggestionsError(true);
+      });
+    return () => controller.abort();
+  }, []);
+  const types = [...new Set(properties.map((property) => property.type).filter((value) => typeof value === "string" && value.trim()))];
+  const locations = [...new Set(properties.map((property) => property.location).filter((value) => typeof value === "string" && value.trim()))];
 
   function handleSearch(event) {
     event.preventDefault();
@@ -74,7 +88,7 @@ const HomeSearch = () => {
           </button>
         </form>
         <div className="home-popular">
-          <span>Explore locations:</span>
+          <span>{suggestionsError ? "Location suggestions unavailable. You can still search." : locations.length ? "Explore locations:" : ""}</span>
           {locations.slice(0, 4).map((name) => (
             <Link key={name} to={"/properties?" + new URLSearchParams({ location: name, purpose })}>
               {name.split(",")[0]}

@@ -4,7 +4,8 @@ import { Link, useParams } from "react-router-dom";
 import { FiMapPin, FiHeart, FiCheck } from "react-icons/fi";
 
 import PropertyImage from "../../components/PropertyImage";
-import { findProperty, formatPrice } from "../../data/properties";
+import { formatPrice } from "../../data/properties";
+import { getPropertyById } from "../../services/propertyService";
 
 export default function PropertyDetails({
   actions,
@@ -13,9 +14,45 @@ export default function PropertyDetails({
 }) {
   const { id } = useParams();
 
-  const property = findProperty(id);
+  return (
+    <PropertyDetailsContent
+      key={id}
+      id={id}
+      actions={actions}
+      setRecentIds={setRecentIds}
+      recentLimit={recentLimit}
+    />
+  );
+}
 
+function PropertyDetailsContent({ id, actions, setRecentIds, recentLimit }) {
+  const [property, setProperty] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
   const [activeImage, setActiveImage] = useState(0);
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    getPropertyById(id, controller.signal)
+      .then((data) => {
+        if (!controller.signal.aborted) {
+          setProperty(data ? { ...data, id: data.id || data._id } : null);
+        }
+      })
+      .catch((err) => {
+        if (!controller.signal.aborted) {
+          setError(err.message || "Failed to load property details");
+        }
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
+      });
+
+    return () => controller.abort();
+  }, [id]);
 
   // Add property to recently viewed
   useEffect(() => {
@@ -31,6 +68,25 @@ export default function PropertyDetails({
   const isFavorite = property
     ? actions.favoriteIds.includes(property.id)
     : false;
+
+  if (loading) {
+    return (
+      <main className="property-theme min-h-screen p-10 text-center">
+        <p className="property-muted">Loading property details...</p>
+      </main>
+    );
+  }
+
+  if (error) {
+    return (
+      <main className="property-theme min-h-screen p-10 text-center">
+        <p className="text-red-500">{error}</p>
+        <Link to="/properties" className="property-button mt-5 inline-block">
+          Back to Properties
+        </Link>
+      </main>
+    );
+  }
 
   if (!property) {
     return (
@@ -138,8 +194,11 @@ export default function PropertyDetails({
 
   <div className="mt-5 flex flex-col gap-3">
     <button
-      onClick={() => actions.onToggleFavorite(property.id)}
-      className="property-button flex items-center justify-center gap-2"
+      type="button"
+      aria-pressed={isFavorite}
+      disabled={actions.favoritesLoading || actions.pendingFavoriteIds.includes(property.id)}
+      onClick={() => actions.onToggleFavorite(property)}
+      className="property-button flex items-center justify-center gap-2 disabled:opacity-60"
     >
       <FiHeart fill={isFavorite ? "currentColor" : "none"} />
       {isFavorite ? "Remove Favorite" : "Add to Favorites"}
