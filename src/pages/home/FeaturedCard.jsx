@@ -9,7 +9,7 @@ export default function FeaturedCard({ property, actions }) {
     <article className="featured-card">
       <Link to={`/properties/${property.id}`} className="featured-card-link">
         <div className="featured-card-image">
-          <PropertyImage src={property.image} type={property.type} alt={property.title} />
+          <PropertyImage src={property.image || property.images?.[0]} type={property.type} alt={property.title} />
           <span className="sale-tag">{property.purpose === "rent" ? "FOR RENT" : "FOR SALE"}</span>
         </div>
         <div className="featured-card-body">
@@ -24,10 +24,11 @@ export default function FeaturedCard({ property, actions }) {
       </Link>
       <button
         type="button"
-        className="favorite-symbol"
+        className="favorite-symbol disabled:opacity-60"
         aria-label={(saved ? "Remove " : "Save ") + property.title}
         aria-pressed={saved}
-        onClick={() => actions.onToggleFavorite(property.id)}
+        disabled={actions.favoritesLoading || actions.pendingFavoriteIds.includes(property.id)}
+        onClick={() => actions.onToggleFavorite(property)}
       >
         <FiHeart size={20} fill={saved ? "currentColor" : "none"} aria-hidden="true" />
       </button>

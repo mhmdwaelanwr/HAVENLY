@@ -14,6 +14,18 @@ export default function PropertyDetails({
 }) {
   const { id } = useParams();
 
+  return (
+    <PropertyDetailsContent
+      key={id}
+      id={id}
+      actions={actions}
+      setRecentIds={setRecentIds}
+      recentLimit={recentLimit}
+    />
+  );
+}
+
+function PropertyDetailsContent({ id, actions, setRecentIds, recentLimit }) {
   const [property, setProperty] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -21,16 +33,15 @@ export default function PropertyDetails({
 
   useEffect(() => {
     const controller = new AbortController();
-    setLoading(true);
-    setError("");
-    setActiveImage(0);
 
     getPropertyById(id, controller.signal)
       .then((data) => {
-        setProperty(data ? { ...data, id: data.id || data._id } : null);
+        if (!controller.signal.aborted) {
+          setProperty(data ? { ...data, id: data.id || data._id } : null);
+        }
       })
       .catch((err) => {
-        if (err.name !== "AbortError") {
+        if (!controller.signal.aborted) {
           setError(err.message || "Failed to load property details");
         }
       })
@@ -183,8 +194,11 @@ export default function PropertyDetails({
 
   <div className="mt-5 flex flex-col gap-3">
     <button
-      onClick={() => actions.onToggleFavorite(property.id)}
-      className="property-button flex items-center justify-center gap-2"
+      type="button"
+      aria-pressed={isFavorite}
+      disabled={actions.favoritesLoading || actions.pendingFavoriteIds.includes(property.id)}
+      onClick={() => actions.onToggleFavorite(property)}
+      className="property-button flex items-center justify-center gap-2 disabled:opacity-60"
     >
       <FiHeart fill={isFavorite ? "currentColor" : "none"} />
       {isFavorite ? "Remove Favorite" : "Add to Favorites"}
