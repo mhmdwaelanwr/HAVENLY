@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
+import { createPath, Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { FiEye, FiEyeOff } from "react-icons/fi";
 import { useAuth } from "../../hooks/useAuth";
 
@@ -21,7 +21,7 @@ const Login = () => {
   const { login, isAuthenticated, loading } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const redirectTo = location.state?.from?.pathname || "/";
+  const redirectTo = createPath(location.state?.from ?? {});
 
   const [form, setForm] = useState({ email: "", password: "" });
   const [errors, setErrors] = useState({});

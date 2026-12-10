@@ -11,6 +11,7 @@ const navigationLinks = [
   { label: "Buy", to: "/properties?purpose=buy" },
   { label: "Rent", to: "/properties?purpose=rent" },
   { label: "Properties", to: "/properties" },
+  { label: "Favorites", to: "/favorites" },
   { label: "About", to: "/about" },
 ];
 

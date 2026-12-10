@@ -39,8 +39,6 @@ const PropertyListing = ({ actions, initialFilters }) => {
 
   useEffect(() => {
     const controller = new AbortController();
-    setLoading(true);
-    setError("");
 
     getProperties(
       {
@@ -57,11 +55,13 @@ const PropertyListing = ({ actions, initialFilters }) => {
       controller.signal
     )
       .then(({ data, pagination: pageInfo }) => {
-        setPropertiesList(data);
-        setPagination(pageInfo);
+        if (!controller.signal.aborted) {
+          setPropertiesList(data);
+          setPagination(pageInfo);
+        }
       })
       .catch((err) => {
-        if (err.name !== "AbortError") {
+        if (!controller.signal.aborted) {
           setError(err.message || "Failed to load properties");
         }
       })
@@ -74,7 +74,19 @@ const PropertyListing = ({ actions, initialFilters }) => {
     return () => controller.abort();
   }, [filters, sortBy, page]);
 
+  function startLoading() {
+    setLoading(true);
+    setError("");
+  }
+
+  function handlePageChange(nextPage) {
+    if (nextPage === page) return;
+    startLoading();
+    setPage(nextPage);
+  }
+
   const handleFiltersChange = (nextFilters) => {
+    startLoading();
     setPage(1);
     setFilters(nextFilters);
   };
@@ -97,7 +109,7 @@ const PropertyListing = ({ actions, initialFilters }) => {
           <PropertyFilters
             filters={filters}
             setFilters={handleFiltersChange}
-            onApply={() => setPage(1)}
+            onApply={() => handlePageChange(1)}
           />
 
           <section>
@@ -114,6 +126,8 @@ const PropertyListing = ({ actions, initialFilters }) => {
               <select
                 value={sortBy}
                 onChange={(e) => {
+                  if (e.target.value === sortBy) return;
+                  startLoading();
                   setPage(1);
                   setSortBy(e.target.value);
                 }}
@@ -153,7 +167,7 @@ const PropertyListing = ({ actions, initialFilters }) => {
                     <button
                       type="button"
                       disabled={!pagination.hasPrevPage}
-                      onClick={() => setPage((prev) => Math.max(1, prev - 1))}
+                      onClick={() => handlePageChange(page - 1)}
                       className="property-button disabled:opacity-50"
                     >
                       Previous
@@ -164,7 +178,7 @@ const PropertyListing = ({ actions, initialFilters }) => {
                     <button
                       type="button"
                       disabled={!pagination.hasNextPage}
-                      onClick={() => setPage((prev) => prev + 1)}
+                      onClick={() => handlePageChange(page + 1)}
                       className="property-button disabled:opacity-50"
                     >
                       Next

@@ -3,6 +3,7 @@ import { Routes, Route, useLocation } from "react-router-dom";
 import Header from "./components/Header";
 import Footer from "./components/Footer";
 import { findProperty } from "./data/properties";
+import { useFavorites } from "./hooks/useFavorites";
 import { readPropertyIds, savePropertyIds } from "./utils/propertyStorage";
 import "./propertyFeatures.css";
 
@@ -25,7 +26,6 @@ import ProtectedRoute from "./components/ProtectedRoute";
 import RoleRoute from "./components/RoleRoute";
 import { ROLES } from "./utils/roles";
 
-const FAVORITES_KEY = "havenly.favorites";
 const COMPARE_KEY = "havenly.compare";
 const RECENT_KEY = "havenly.recentlyViewed";
 const COMPARE_LIMIT = 3;
@@ -34,9 +34,7 @@ const RECENT_LIMIT = 10;
 const App = () => {
   const { pathname } = useLocation();
   const isAdmin = pathname === "/admin" || pathname.startsWith("/admin/");
-  const [favoriteIds, setFavoriteIds] = useState(() =>
-    readPropertyIds(FAVORITES_KEY),
-  );
+  const favorites = useFavorites();
   const [compareIds, setCompareIds] = useState(() =>
     readPropertyIds(COMPARE_KEY, COMPARE_LIMIT),
   );
@@ -45,26 +43,12 @@ const App = () => {
   );
 
   useEffect(() => {
-    savePropertyIds(FAVORITES_KEY, favoriteIds);
-  }, [favoriteIds]);
-
-  useEffect(() => {
     savePropertyIds(COMPARE_KEY, compareIds);
   }, [compareIds]);
 
   useEffect(() => {
     savePropertyIds(RECENT_KEY, recentIds);
   }, [recentIds]);
-
-  function toggleFavorite(id) {
-    setFavoriteIds((ids) => {
-      if (ids.includes(id)) {
-        return ids.filter((savedId) => savedId !== id);
-      }
-
-      return [...ids, id];
-    });
-  }
 
   function toggleCompare(id) {
     if (compareIds.includes(id)) {
@@ -82,10 +66,12 @@ const App = () => {
   }
 
   const actions = {
-    favoriteIds,
+    favoriteIds: favorites.properties.map((property) => property.id),
+    favoritesLoading: favorites.loading,
+    pendingFavoriteIds: favorites.pendingIds,
     compareIds,
     compareLimit: COMPARE_LIMIT,
-    onToggleFavorite: toggleFavorite,
+    onToggleFavorite: favorites.toggle,
     onToggleCompare: toggleCompare,
   };
 
@@ -93,6 +79,11 @@ const App = () => {
     <div className="site-shell">
       {!isAdmin && <Header />}
       <div className="site-content">
+        {!isAdmin && favorites.updateError && (
+          <p role="alert" className="mx-auto max-w-7xl px-6 pt-4 text-sm text-[var(--destructive)]">
+            {favorites.updateError}
+          </p>
+        )}
         <Routes>
           <Route path="/" element={<Home actions={actions} />} />
           <Route
@@ -112,15 +103,6 @@ const App = () => {
           <Route
             path="/properties/:id/contact-agent"
             element={<ContactAgent />}
-          />
-          <Route
-            path="/favorites"
-            element={
-              <Favorites
-                properties={favoriteIds.map(findProperty)}
-                actions={actions}
-              />
-            }
           />
           <Route
             path="/compare"
@@ -148,6 +130,7 @@ const App = () => {
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
           <Route element={<ProtectedRoute />}>
+            <Route path="/favorites" element={<Favorites favorites={favorites} actions={actions} />} />
             <Route path="/profile" element={<Profile />} />
           </Route>
           <Route path="/contact" element={<Contact />} />
