@@ -25,6 +25,7 @@ export default function MyListings() {
       else reload();
     } catch (error) {
       setDeleteError(error.message);
+      if (error.status === 502) reload();
     } finally {
       setDeleting(false);
     }
@@ -125,7 +126,7 @@ export default function MyListings() {
                       : "text-xs text-(color:--havenly-muted) md:col-span-2"
                   }
                 >
-                  {property.status}
+                  {property.deletionPending ? "Deleting" : property.status}
                 </p>
 
                 <p className="text-right text-xs font-semibold md:col-span-2 md:text-left">
@@ -133,27 +134,25 @@ export default function MyListings() {
                 </p>
 
                 <div className="col-span-2 flex items-center gap-3 text-xs md:col-span-3 md:justify-end">
-                  <Link
+                  {!property.deletionPending && <Link
                     to={`/admin/edit-property/${property.id}`}
                     className="font-medium text-(color:--havenly-accent) transition-opacity hover:opacity-70"
                   >
                     Edit
-                  </Link>
-                  <span className="text-(color:--havenly-border)">·</span>
+                  </Link>}
                   {property.status === "Published" && <Link
                     to={`/properties/${property.id}`}
                     className="font-medium text-(color:--havenly-text) transition-colors hover:text-(color:--havenly-accent)"
                   >
                     View
                   </Link>}
-                  <span className="text-(color:--havenly-border)">·</span>
                   <button
                     type="button"
                     disabled={deleting}
                     onClick={() => remove(property)}
                     className="cursor-pointer font-medium text-(color:--havenly-muted) transition-colors hover:text-red-500"
                   >
-                    Delete
+                    {property.deletionPending ? "Retry deletion" : "Delete"}
                   </button>
                 </div>
               </li>

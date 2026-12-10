@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Routes, Route, useLocation } from "react-router-dom";
 import Header from "./components/Header";
 import Footer from "./components/Footer";
-import { findProperty } from "./data/properties";
+import SavedProperties from "./components/SavedProperties";
 import { useFavorites } from "./hooks/useFavorites";
 import { readPropertyIds, savePropertyIds } from "./utils/propertyStorage";
 import "./propertyFeatures.css";
@@ -107,23 +107,37 @@ const App = () => {
           <Route
             path="/compare"
             element={
-              <CompareProperties
-                properties={compareIds.map(findProperty)}
-                limit={COMPARE_LIMIT}
-                onRemove={toggleCompare}
-                onClear={() => setCompareIds([])}
-              />
+              <SavedProperties
+                ids={compareIds}
+                onRemoveUnavailable={ids => setCompareIds(current => current.filter(id => !ids.includes(id)))}
+              >
+                {properties => (
+                  <CompareProperties
+                    properties={properties}
+                    limit={COMPARE_LIMIT}
+                    onRemove={toggleCompare}
+                    onClear={() => setCompareIds([])}
+                  />
+                )}
+              </SavedProperties>
             }
           />
           <Route
             path="/recently-viewed"
             element={
-              <RecentlyViewed
-                properties={recentIds.map(findProperty)}
-                actions={actions}
-                onRemove={removeRecent}
-                onClear={() => setRecentIds([])}
-              />
+              <SavedProperties
+                ids={recentIds}
+                onRemoveUnavailable={ids => setRecentIds(current => current.filter(id => !ids.includes(id)))}
+              >
+                {properties => (
+                  <RecentlyViewed
+                    properties={properties}
+                    actions={actions}
+                    onRemove={removeRecent}
+                    onClear={() => setRecentIds([])}
+                  />
+                )}
+              </SavedProperties>
             }
           />
 

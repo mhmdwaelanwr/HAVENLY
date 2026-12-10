@@ -1,14 +1,13 @@
 import { useState } from "react";
 import { FiUploadCloud, FiX } from "react-icons/fi";
 import { PROPERTY_TYPES, propertySchema, validateImageFile } from "./propertySchema";
-import { uploadPropertyImages } from "../../services/propertyService";
 
 const empty = {
   title: "", location: "", purpose: "buy", type: "", price: "", bedrooms: "", bathrooms: "",
   area: "", description: "", status: "Published", featured: false, image: "",
 };
 
-// Resize the local preview independently of the uploaded file.
+// Resize property photos before uploading them.
 function resizeImage(file, maxSize = 1200) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -67,8 +66,9 @@ export default function PropertyForm({ initialValues, submitLabel, onSubmit }) {
     const problem = validateImageFile(file);
     if (problem) return setErrors((e) => ({ ...e, image: problem }));
     try {
-      set("image", await resizeImage(file));
-      setImageFile(file);
+      const image = await resizeImage(file);
+      setImageFile(await (await fetch(image)).blob());
+      set("image", image);
     } catch (err) {
       setErrors((e) => ({ ...e, image: err.message }));
     }
@@ -87,14 +87,14 @@ export default function PropertyForm({ initialValues, submitLabel, onSubmit }) {
     }
     setSaving(true);
     try {
-      let image = values.image;
       if (imageFile) {
-        const uploaded = await uploadPropertyImages([imageFile]);
-        image = uploaded.image;
-        set("image", image);
-        setImageFile(null);
+        const body = new FormData();
+        body.append("property", JSON.stringify({ ...result.data, image: undefined }));
+        body.append("images", imageFile, "listing.jpg");
+        await onSubmit(body);
+      } else {
+        await onSubmit({ ...result.data, image: values.image });
       }
-      await onSubmit({ ...result.data, image });
     } catch (err) {
       setSubmitError(err.message || "Something went wrong. Please try again.");
       setSaving(false);
