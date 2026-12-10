@@ -9,7 +9,7 @@ export function createThemeStore(root, getStorage, prefersDark) {
   try {
     const saved = getStorage().getItem(THEME_KEY);
     if (saved === "light" || saved === "dark") theme = saved;
-  } catch { /* Storage may be unavailable. */ }
+  } catch {}
   root.dataset.theme = theme;
 
   return {
@@ -23,7 +23,7 @@ export function createThemeStore(root, getStorage, prefersDark) {
       root.dataset.theme = theme;
       try {
         getStorage().setItem(THEME_KEY, theme);
-      } catch { /* Keep the current session theme. */ }
+      } catch {}
       listeners.forEach((listener) => listener());
     },
   };
