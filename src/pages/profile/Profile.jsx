@@ -24,11 +24,10 @@ function validate(form) {
 }
 
 const inputClass =
-  "w-full rounded-lg border border-[#D9C6A8] bg-white px-3.5 py-3 text-base text-[#1F1F1F] focus:outline-none focus:ring-2 focus:ring-[#6D5339] aria-invalid:border-red-600 disabled:bg-[#F7F4EF] disabled:text-[#6D5339]";
+  "w-full rounded-lg border border-[var(--havenly-border)] bg-[var(--havenly-paper)] px-3.5 py-3 text-base text-[var(--havenly-text)] focus:outline-none focus:ring-2 focus:ring-[var(--havenly-accent)] aria-invalid:border-[var(--destructive)] disabled:bg-[var(--havenly-soft)] disabled:text-[var(--havenly-muted)]";
 
-const labelClass = "text-sm font-semibold text-[#1F1F1F]";
-const errorClass = "text-sm text-red-700";
-
+const labelClass = "text-sm font-semibold text-[var(--havenly-text)]";
+const errorClass = "text-sm text-[var(--destructive)]";
 const Profile = () => {
   const { user, setUser, logout } = useAuth();
   const navigate = useNavigate();
