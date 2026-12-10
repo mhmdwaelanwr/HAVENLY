@@ -1,6 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import PropertyForm from "../propertyForm/PropertyForm";
-import { createProperty } from "../../data/properties";
+import { apiRequest } from "../../utils/api";
 
 export default function AddProperty() {
   const navigate = useNavigate();
@@ -11,9 +11,12 @@ export default function AddProperty() {
       <p className="form-hint mb-8">Fill in the details below to list a new property.</p>
       <PropertyForm
         submitLabel="Create property"
-        onSubmit={(data) => {
-          const created = createProperty(data);
-          navigate("/properties/" + created.id);
+        onSubmit={async (data) => {
+          await apiRequest("/admin/properties", {
+            method: "POST",
+            body: { ...data, images: data.image ? [data.image] : [] },
+          });
+          navigate("/admin/my-listings");
         }}
       />
     </div>

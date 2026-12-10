@@ -1,22 +1,8 @@
-import { useMemo } from "react";
 import { Link } from "react-router-dom";
-import { FiHome, FiDollarSign, FiStar, FiTrendingUp, FiPlus, FiEdit2 } from "react-icons/fi";
-import { properties, formatPrice } from "../../data/properties";
-
-// Groups the listings by a field and returns [{ label, count }] sorted by count.
-function countBy(list, getKey) {
-  const counts = new Map();
-  for (const item of list) {
-    const key = getKey(item) || "Unknown";
-    counts.set(key, (counts.get(key) || 0) + 1);
-  }
-  return [...counts.entries()]
-    .map(([label, count]) => ({ label, count }))
-    .sort((a, b) => b.count - a.count);
-}
-
-// "New Cairo, Egypt" -> "New Cairo"
-const cityOf = (property) => property.location?.split(",")[0].trim();
+import { FiHome, FiDollarSign, FiStar, FiTrendingUp, FiPlus, FiEdit2, FiUsers, FiMail } from "react-icons/fi";
+import { formatPrice } from "../../data/properties";
+import PropertyImage from "../../components/PropertyImage";
+import { useApi } from "../../utils/useApi";
 
 function StatCard({ icon, label, value, hint }) {
   return (
@@ -66,21 +52,16 @@ function Breakdown({ title, rows, total }) {
   );
 }
 
-const Dashboard = () => {
-  const stats = useMemo(() => {
-    const total = properties.length;
-    const totalValue = properties.reduce((sum, p) => sum + (Number(p.price) || 0), 0);
-    return {
-      total,
-      totalValue,
-      avgPrice: total ? Math.round(totalValue / total) : 0,
-      featured: properties.filter((p) => p.featured).length,
-      byType: countBy(properties, (p) => p.type),
-      byCity: countBy(properties, cityOf),
-      byPurpose: countBy(properties, (p) => (p.purpose === "rent" ? "For rent" : "For sale")),
-      latest: [...properties].sort((a, b) => Number(b.id) - Number(a.id)).slice(0, 5),
-    };
-  }, []);
+const Dashboard = ({ user }) => {
+  const { value, loading, error, reload } = useApi("/admin/dashboard");
+  if (loading) return <p role="status">Loading statistics…</p>;
+  if (error) return (
+    <div role="alert">
+      <p className="property-error">{error.message}</p>
+      <button className="property-button mt-3" onClick={reload}>Try again</button>
+    </div>
+  );
+  const stats = value.data;
 
   return (
     <div className="mx-auto max-w-6xl space-y-6">
@@ -98,7 +79,7 @@ const Dashboard = () => {
       </header>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard icon={<FiHome />} label="Total listings" value={stats.total} />
+        <StatCard icon={<FiHome />} label="Total listings" value={stats.listings} hint={`${stats.publishedListings} published · ${stats.draftListings} drafts`} />
         <StatCard
           icon={<FiDollarSign />}
           label="Portfolio value"
@@ -107,27 +88,29 @@ const Dashboard = () => {
         <StatCard
           icon={<FiTrendingUp />}
           label="Average price"
-          value={formatPrice(stats.avgPrice)}
+          value={formatPrice(stats.averagePrice)}
         />
         <StatCard
           icon={<FiStar />}
           label="Featured"
           value={stats.featured}
-          hint={`${stats.total - stats.featured} not featured`}
+          hint={`${stats.listings - stats.featured} not featured`}
         />
+        <StatCard icon={<FiUsers />} label="Users" value={stats.users} hint={`${stats.activeUsers} active · ${stats.suspendedUsers} suspended`} />
+        <StatCard icon={<FiMail />} label="Enquiries" value={stats.enquiries} hint={`${stats.pendingEnquiries} pending`} />
       </div>
 
       <div className="grid gap-4 lg:grid-cols-3">
-        <Breakdown title="By property type" rows={stats.byType} total={stats.total} />
-        <Breakdown title="By city" rows={stats.byCity} total={stats.total} />
-        <Breakdown title="Sale or rent" rows={stats.byPurpose} total={stats.total} />
+        <Breakdown title="By property type" rows={stats.byType} total={stats.listings} />
+        <Breakdown title="By city" rows={stats.byCity} total={stats.listings} />
+        <Breakdown title="Sale or rent" rows={stats.byPurpose} total={stats.listings} />
       </div>
 
       <section className="rounded-xl border border-slate-200 bg-white">
         <div className="flex items-center justify-between p-5">
           <h2 className="text-base font-semibold text-slate-900">Latest listings</h2>
           <Link to="/admin/my-listings" className="text-sm text-slate-600 underline hover:text-slate-900">
-            View all listings
+            My listings
           </Link>
         </div>
 
@@ -152,30 +135,28 @@ const Dashboard = () => {
                   <tr key={property.id}>
                     <td className="px-5 py-3">
                       <div className="flex items-center gap-3">
-                        <img
+                        <PropertyImage
                           src={property.image}
+                          type={property.type}
                           alt=""
                           className="h-10 w-14 rounded object-cover bg-slate-100"
                           loading="lazy"
                         />
-                        <Link
-                          to={`/properties/${property.id}`}
-                          className="font-medium text-slate-900 hover:underline"
-                        >
-                          {property.title}
-                        </Link>
+                        {property.status === "Published" ? (
+                          <Link to={`/properties/${property.id}`} className="font-medium text-slate-900 hover:underline">{property.title}</Link>
+                        ) : <span className="font-medium">{property.title} · Draft</span>}
                       </div>
                     </td>
                     <td className="px-5 py-3 text-slate-600">{property.location}</td>
                     <td className="px-5 py-3 text-slate-600">{property.type}</td>
                     <td className="px-5 py-3 text-slate-900">{formatPrice(Number(property.price) || 0)}</td>
                     <td className="px-5 py-3 text-right">
-                      <Link
+                      {property.owner === user.id && <Link
                         to={`/admin/edit-property/${property.id}`}
                         className="inline-flex items-center gap-1 text-slate-600 hover:text-slate-900"
                       >
                         <FiEdit2 aria-hidden="true" /> Edit
-                      </Link>
+                      </Link>}
                     </td>
                   </tr>
                 ))}

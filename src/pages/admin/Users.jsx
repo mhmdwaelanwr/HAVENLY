@@ -1,18 +1,13 @@
 
-import { FiTrash2, FiUsers } from "react-icons/fi";
-
-const users = [
-  { id: 1, name: "Layla Hassan", role: "Admin" },
-  { id: 2, name: "Omar Khaled", role: "User" },
-  { id: 3, name: "Nour El-Sayed", role: "User" },
-  { id: 4, name: "Youssef Adel", role: "Admin" },
-  { id: 5, name: "Mariam Fathy", role: "User" },
-];
-
-
-
-
+import { useState } from "react";
+import { Link } from "react-router-dom";
+import { FiUsers } from "react-icons/fi";
+import Pagination from "../../components/Pagination";
+import { useApi } from "../../utils/useApi";
 export default function Users() {
+  const [page, setPage] = useState(1);
+  const { value, loading, error, reload } = useApi(`/admin/users?page=${page}`);
+  const users = value?.data ?? [];
   return (
     <div className="w-full p-6 text-[var(--havenly-text)] sm:p-8 lg:p-12">
       <div className="mx-auto max-w-5xl">
@@ -34,7 +29,7 @@ export default function Users() {
               Total users
             </p>
             <p className="mt-3 font-['Playfair_Display',Georgia,serif] text-5xl font-bold leading-none">
-              {users.length}
+              {value?.pagination.totalProperties ?? "—"}
             </p>
           </div>
           <span className="flex h-12 w-12 shrink-0 items-center justify-center border border-[var(--havenly-border)] bg-[var(--havenly-soft)] text-[var(--havenly-accent)]">
@@ -44,7 +39,12 @@ export default function Users() {
 
         
 
-        <section className="mt-10 overflow-hidden border border-[var(--havenly-border)] bg-[var(--havenly-paper)]">
+        {loading && <p className="mt-6" role="status">Loading users…</p>}
+        {error && <div className="mt-6" role="alert">
+          <p className="property-error">{error.message}</p>
+          <button className="property-button mt-3" onClick={reload}>Try again</button>
+        </div>}
+        {value && <section className="mt-10 overflow-hidden border border-[var(--havenly-border)] bg-[var(--havenly-paper)]">
           {users.length === 0 ? (
             /* Empty state */
             <div className="flex flex-col items-center px-6 py-20 text-center">
@@ -77,10 +77,10 @@ export default function Users() {
                    
                     <div className="col-span-2 flex items-center gap-4 md:col-span-6">
                       <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[var(--havenly-border)] bg-[var(--havenly-soft-alt)] font-['Playfair_Display',Georgia,serif] text-sm font-semibold text-[var(--havenly-accent)]">
-                        {user.name.charAt(0)}
+                        {user.full_name.charAt(0)}
                       </span>
                       <p className="min-w-0 truncate text-sm font-semibold">
-                        {user.name}
+                        {user.full_name}
                       </p>
                     </div>
 
@@ -88,31 +88,32 @@ export default function Users() {
                     <div className="md:col-span-3">
                       <span
                         className={
-                          user.role === "Admin"
+                          user.role === "admin"
                             ? "inline-block border border-[var(--havenly-accent)] px-3 py-1 text-[11px] font-medium uppercase tracking-[0.12em] text-[var(--havenly-accent)]"
                             : "inline-block bg-[var(--havenly-soft)] px-3 py-1 text-[11px] font-medium uppercase tracking-[0.12em] text-[var(--havenly-muted)]"
                         }
                       >
-                        {user.role}
+                        {user.role} · {user.status}
                       </span>
                     </div>
 
                     
                     <div className="flex justify-end md:col-span-3">
-                      <button
-                        type="button"
+                      <Link
+                        to={`/admin/users/${user.id}`}
+                        aria-label={`View ${user.full_name}`}
                         className="inline-flex cursor-pointer items-center gap-2 border border-[var(--havenly-border)] px-4 py-2 text-xs font-medium text-[var(--havenly-muted)] transition-colors duration-300 hover:border-[var(--havenly-accent)] hover:text-[var(--havenly-accent)]"
                       >
-                        <FiTrash2 aria-hidden="true" className="h-3.5 w-3.5" />
-                        Delete
-                      </button>
+                        View user
+                      </Link>
                     </div>
                   </li>
                 ))}
               </ul>
             </>
           )}
-        </section>
+        </section>}
+        <Pagination pagination={value?.pagination} onPageChange={setPage} />
       </div>
 
       
