@@ -1,7 +1,9 @@
 import { NavLink } from "react-router-dom";
-import { FiGrid, FiUsers, FiHome, FiUser } from "react-icons/fi";
+import { FiGrid, FiUsers, FiHome, FiUser, FiMail } from "react-icons/fi";
+import { ROLES } from "../utils/roles";
 
-export default function Adminsidebar() {
+export default function Adminsidebar({ user }) {
+  const isAdmin = user.role === ROLES.ADMIN;
   return (
     <aside className="admin-sidebar sticky top-0 flex h-screen w-[72px] shrink-0 flex-col border-r border-[var(--havenly-border)] bg-[var(--havenly-paper)] text-[var(--havenly-text)] transition-colors duration-300 lg:w-[260px]">
 
@@ -26,7 +28,7 @@ export default function Adminsidebar() {
 
         <ul className="space-y-1.5">
 
-          <li>
+          {isAdmin && <li>
             <NavLink
               to="/admin"
               end
@@ -61,9 +63,9 @@ export default function Adminsidebar() {
                 </>
               )}
             </NavLink>
-          </li>
+          </li>}
 
-          <li>
+          {isAdmin && <li>
             <NavLink
               to="/admin/users"
               title="Users"
@@ -97,7 +99,7 @@ export default function Adminsidebar() {
                 </>
               )}
             </NavLink>
-          </li>
+          </li>}
 
           <li>
             <NavLink
@@ -128,6 +130,21 @@ export default function Adminsidebar() {
   )}
 </NavLink>
           </li>
+          <li>
+            <NavLink
+              to="/admin/enquiries"
+              aria-label="Enquiries"
+              title="Enquiries"
+              className={({ isActive }) =>
+                `flex items-center justify-center gap-4 px-3 py-3.5 text-sm font-medium lg:justify-start lg:px-4 ${
+                  isActive ? "bg-[var(--havenly-soft)]" : "text-[var(--havenly-muted)] hover:bg-[var(--havenly-soft-alt)]"
+                }`
+              }
+            >
+              <FiMail aria-hidden="true" className="h-[18px] w-[18px] shrink-0" />
+              <span className="hidden tracking-wide lg:inline">Enquiries</span>
+            </NavLink>
+          </li>
 
         </ul>
       </nav>
@@ -143,7 +160,7 @@ export default function Adminsidebar() {
 
           <div className="hidden min-w-0 lg:block">
             <p className="truncate text-sm font-semibold">
-              Administrator
+              {user.full_name}
             </p>
 
             <p className="text-[10px] uppercase tracking-[0.25em] text-[var(--havenly-muted)]">

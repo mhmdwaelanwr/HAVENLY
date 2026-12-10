@@ -1,40 +1,34 @@
 
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { FiPlus } from "react-icons/fi";
-
-const properties = [
-  {
-    id: 1,
-    title: "Modern Family Villa",
-    location: "Fifth Settlement · New Cairo",
-    status: "Published",
-    price: "EGP 8.9M",
-  },
-  {
-    id: 2,
-    title: "Garden View Apartment",
-    location: "Sheikh Zayed · Giza",
-    status: "Published",
-    price: "EGP 5.2M",
-  },
-  {
-    id: 3,
-    title: "Skyline Residence",
-    location: "New Capital · Cairo",
-    status: "Draft",
-    price: "EGP 7.4M",
-  },
-  {
-    id: 4,
-    title: "Contemporary Townhouse",
-    location: "6th of October · Giza",
-    status: "Published",
-    price: "EGP 6.1M",
-  },
-];
+import { formatPrice } from "../../data/properties";
+import Pagination from "../../components/Pagination";
+import PropertyImage from "../../components/PropertyImage";
+import { apiRequest } from "../../utils/api";
+import { useApi } from "../../utils/useApi";
 
 export default function MyListings() {
+  const [page, setPage] = useState(1);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState("");
+  const { value, loading, error, reload } = useApi(`/properties/mine?page=${page}`);
+  const properties = value?.data ?? [];
 
+  async function remove(property) {
+    if (!window.confirm(`Delete "${property.title}"?`)) return;
+    setDeleting(true);
+    setDeleteError("");
+    try {
+      await apiRequest(`/admin/properties/${property.id}`, { method: "DELETE" });
+      if (properties.length === 1 && page > 1) setPage(page - 1);
+      else reload();
+    } catch (error) {
+      setDeleteError(error.message);
+    } finally {
+      setDeleting(false);
+    }
+  }
 
   return (
     <main className="min-h-screen bg-(color:--havenly-bg) text-(color:--havenly-text)">
@@ -65,10 +59,12 @@ export default function MyListings() {
           </div>
         </section>
 
-        <section className="mt-10 grid grid-cols-2 gap-y-8 border border-(color:--havenly-border) bg-(color:--havenly-paper) py-6 md:grid-cols-4 md:gap-y-0">
+        {loading && <p className="mt-5" role="status">Loading your listings…</p>}
+        {(error || deleteError) && <p className="property-error mt-5" role="alert">{error?.message || deleteError}</p>}
+        {value && <section className="mt-10 grid grid-cols-2 gap-y-8 border border-(color:--havenly-border) bg-(color:--havenly-paper) py-6 md:grid-cols-3 md:gap-y-0">
           <div className="px-6">
             <p className="font-['Playfair_Display',Georgia,serif] text-3xl font-bold">
-              4
+              {value.pagination.totalProperties}
             </p>
             <p className="mt-2 text-xs text-(color:--havenly-muted)">
               Total properties
@@ -77,7 +73,7 @@ export default function MyListings() {
 
           <div className="px-6 md:border-l md:border-(color:--havenly-border)">
             <p className="font-['Playfair_Display',Georgia,serif] text-3xl font-bold">
-              3
+              {value.summary.published}
             </p>
             <p className="mt-2 text-xs text-(color:--havenly-muted)">
               Published
@@ -86,22 +82,15 @@ export default function MyListings() {
 
           <div className="px-6 md:border-l md:border-(color:--havenly-border)">
             <p className="font-['Playfair_Display',Georgia,serif] text-3xl font-bold">
-              1
+              {value.summary.drafts}
             </p>
             <p className="mt-2 text-xs text-(color:--havenly-muted)">Draft</p>
           </div>
 
-          <div className="px-6 md:border-l md:border-(color:--havenly-border)">
-            <p className="font-['Playfair_Display',Georgia,serif] text-3xl font-bold">
-              0
-            </p>
-            <p className="mt-2 text-xs text-(color:--havenly-muted)">
-              Archived
-            </p>
-          </div>
-        </section>
+        </section>}
 
-        <section className="mt-10 overflow-hidden border border-(color:--havenly-border) bg-(color:--havenly-paper)">
+        {value && properties.length === 0 && <p className="mt-5">There are no listings on this page.</p>}
+        {properties.length > 0 && <section className="mt-10 overflow-hidden border border-(color:--havenly-border) bg-(color:--havenly-paper)">
           <div className="hidden grid-cols-12 bg-(color:--havenly-soft) px-6 py-4 text-[11px] font-medium uppercase tracking-[0.15em] text-(color:--havenly-muted) md:grid">
             <p className="col-span-5">Property</p>
             <p className="col-span-2">Status</p>
@@ -118,7 +107,7 @@ export default function MyListings() {
               >
                
                 <div className="col-span-2 flex items-center gap-4 md:col-span-5">
-                  <div className="h-14 w-14 shrink-0 bg-(color:--havenly-soft-alt)" />
+                  <PropertyImage src={property.image} type={property.type} alt="" className="h-14 w-14 shrink-0 object-cover" />
                   <div className="min-w-0">
                     <p className="truncate text-sm font-semibold">
                       {property.title}
@@ -140,7 +129,7 @@ export default function MyListings() {
                 </p>
 
                 <p className="text-right text-xs font-semibold md:col-span-2 md:text-left">
-                  {property.price}
+                  {formatPrice(property.price)}
                 </p>
 
                 <div className="col-span-2 flex items-center gap-3 text-xs md:col-span-3 md:justify-end">
@@ -151,15 +140,17 @@ export default function MyListings() {
                     Edit
                   </Link>
                   <span className="text-(color:--havenly-border)">·</span>
-                  <Link
+                  {property.status === "Published" && <Link
                     to={`/properties/${property.id}`}
                     className="font-medium text-(color:--havenly-text) transition-colors hover:text-(color:--havenly-accent)"
                   >
                     View
-                  </Link>
+                  </Link>}
                   <span className="text-(color:--havenly-border)">·</span>
                   <button
                     type="button"
+                    disabled={deleting}
+                    onClick={() => remove(property)}
                     className="cursor-pointer font-medium text-(color:--havenly-muted) transition-colors hover:text-red-500"
                   >
                     Delete
@@ -168,12 +159,9 @@ export default function MyListings() {
               </li>
             ))}
           </ul>
-        </section>
+        </section>}
 
-        <p className="mt-6 text-xs text-(color:--havenly-muted)">
-          Deleting a listing removes it from the marketplace after
-          confirmation.
-        </p>
+        <Pagination pagination={deleting ? null : value?.pagination} onPageChange={setPage} />
       </div>
     </main>
   );

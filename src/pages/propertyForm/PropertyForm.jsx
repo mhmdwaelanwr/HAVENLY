@@ -1,13 +1,14 @@
 import { useState } from "react";
 import { FiUploadCloud, FiX } from "react-icons/fi";
 import { PROPERTY_TYPES, propertySchema, validateImageFile } from "./propertySchema";
+import { uploadPropertyImages } from "../../services/propertyService";
 
 const empty = {
   title: "", location: "", purpose: "buy", type: "", price: "", bedrooms: "", bathrooms: "",
   area: "", description: "", status: "Published", featured: false, image: "",
 };
 
-// Shrinks uploads so they fit comfortably in browser storage.
+// Resize the local preview independently of the uploaded file.
 function resizeImage(file, maxSize = 1200) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -45,6 +46,7 @@ export default function PropertyForm({ initialValues, submitLabel, onSubmit }) {
   const [submitError, setSubmitError] = useState("");
   const [saving, setSaving] = useState(false);
   const [dragging, setDragging] = useState(false);
+  const [imageFile, setImageFile] = useState(null);
 
   function set(name, value) {
     setValues((v) => ({ ...v, [name]: value }));
@@ -66,6 +68,7 @@ export default function PropertyForm({ initialValues, submitLabel, onSubmit }) {
     if (problem) return setErrors((e) => ({ ...e, image: problem }));
     try {
       set("image", await resizeImage(file));
+      setImageFile(file);
     } catch (err) {
       setErrors((e) => ({ ...e, image: err.message }));
     }
@@ -74,7 +77,8 @@ export default function PropertyForm({ initialValues, submitLabel, onSubmit }) {
   async function handleSubmit(event) {
     event.preventDefault();
     setSubmitError("");
-    const result = propertySchema.safeParse(values);
+    const schema = initialValues?.image === "" ? propertySchema.omit({ image: true }) : propertySchema;
+    const result = schema.safeParse(values);
     if (!result.success) {
       const next = {};
       for (const issue of result.error.issues) next[issue.path[0]] ??= issue.message;
@@ -83,7 +87,14 @@ export default function PropertyForm({ initialValues, submitLabel, onSubmit }) {
     }
     setSaving(true);
     try {
-      await onSubmit(result.data);
+      let image = values.image;
+      if (imageFile) {
+        const uploaded = await uploadPropertyImages([imageFile]);
+        image = uploaded.image;
+        set("image", image);
+        setImageFile(null);
+      }
+      await onSubmit({ ...result.data, image });
     } catch (err) {
       setSubmitError(err.message || "Something went wrong. Please try again.");
       setSaving(false);
@@ -97,7 +108,7 @@ export default function PropertyForm({ initialValues, submitLabel, onSubmit }) {
         {values.image ? (
           <div className="image-preview">
             <img src={values.image} alt="Property preview" />
-            <button type="button" className="image-remove" onClick={() => set("image", "")} aria-label="Remove image">
+            <button type="button" className="image-remove" onClick={() => { set("image", ""); setImageFile(null); }} aria-label="Remove image">
               <FiX />
             </button>
           </div>
